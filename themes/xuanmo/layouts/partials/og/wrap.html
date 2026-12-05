@@ -1,0 +1,52 @@
+{{/* og/wrap.html — 把标题折成若干行：贪心定行数，可行时改用行间均衡；超出行数则尾部省略。
+     ctx: dict "text" string "max" float(em/行) "lines" int(最多行数)
+     返回: dict "lines" []string "truncated" bool "bad" int(劣质断点数) "wide" bool(有单个 token 比一行还宽) */}}
+{{ $text := .text | string }}
+{{ $hard := float .max }}
+{{ $n := int .lines }}
+{{/* 西文按单词成 token，其余逐字；空格单独成 token */}}
+{{ $re := "(?s)[A-Za-z0-9]+(?:['’._\\-][A-Za-z0-9]+)*| +|." }}
+{{ $toks := findRE $re $text -1 }}
+{{ $ws := slice }}
+{{ range $toks }}{{ $ws = $ws | append (partial "og/tokw.html" .) }}{{ end }}
+{{ $base := dict "toks" $toks "ws" $ws "hard" $hard }}
+
+{{ $g := partial "og/pass.html" (merge $base (dict "balance" false)) }}
+{{ $lines := $g.lines }}
+{{ $bad := $g.bad }}
+{{ $wide := $g.wide }}
+{{ if and (gt (len $g.lines) 1) (le (len $g.lines) $n) }}
+  {{ $b := partial "og/pass.html" (merge $base (dict "balance" true "plan" (len $g.lines))) }}
+  {{ if or (lt (len $b.lines) (len $g.lines)) (and (eq (len $b.lines) (len $g.lines)) (le $b.bad $g.bad)) }}
+    {{ $lines = $b.lines }}
+    {{ $bad = $b.bad }}
+    {{ $wide = $b.wide }}
+  {{ end }}
+{{ end }}
+
+{{ $trunc := false }}
+{{ if gt (len $lines) $n }}
+  {{ $trunc = true }}
+  {{ $lines = first $n $lines }}
+  {{ $lt := findRE $re (index (last 1 $lines) 0) -1 }}
+  {{ $tail := slice }}
+  {{ range $lt }}{{ $tail = $tail | append (dict "t" . "w" (partial "og/tokw.html" .)) }}{{ end }}
+  {{/* 尾部逐个丢弃，直到这一行放得下「…」 */}}
+  {{ range seq (len $tail) }}
+    {{ $sum := 0.0 }}
+    {{ range $tail }}{{ $sum = add $sum .w }}{{ end }}
+    {{ if gt (add $sum 1.0) $hard }}{{ $tail = first (sub (len $tail) 1) $tail }}{{ end }}
+  {{ end }}
+  {{/* 行尾不留起始标点、空格与连接符 */}}
+  {{ range seq (len $tail) }}
+    {{ $e := index (last 1 $tail) 0 }}
+    {{ if findRE "^[（〔〈《「『【｛“‘ +\\-–—:]$" $e.t }}{{ $tail = first (sub (len $tail) 1) $tail }}{{ end }}
+  {{ end }}
+  {{ $s := newScratch }}
+  {{ $s.Set "str" "" }}
+  {{ range $tail }}{{ $s.Set "str" (printf "%s%s" ($s.Get "str") .t) }}{{ end }}
+  {{ $lines = (first (sub $n 1) $lines) | append (printf "%s…" (trim ($s.Get "str") " ")) }}
+  {{ $bad = 0 }}
+{{ end }}
+
+{{ return dict "lines" $lines "truncated" $trunc "bad" $bad "wide" $wide }}

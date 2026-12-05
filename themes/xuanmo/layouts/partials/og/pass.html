@@ -1,0 +1,120 @@
+{{/* og/pass.html — 折行主算法（按行推进 + 标点吸附）。
+     ctx: dict "toks" []string "ws" []float "hard" float(em/行) "balance" bool "plan" int(均衡模式的计划行数)
+     - 贪心：在目标宽度内尽量多放；闭合标点允许悬挂出行，但不超 hard×1.06
+     - 吸附：断点切在词中间时，优先改断在标点/词边界之后——先向后看（≤ target×1.35），
+       再回到行内上一个可断点（≥ target×0.62）；都找不到才保留原断点并计一个劣质断点
+     - 禁则：闭合标点不落行首（连续标点、「空格+标点」整体跟随行尾），起始标点不留行尾，行首不吃空格
+     - 孤行：≥2 行且末行不足 hard 的 22% 时计一个劣质断点
+     返回: dict "lines" []string "bad" int(劣质断点数) "wide" bool(有单个 token 比一行还宽) */}}
+{{ $toks := .toks }}
+{{ $ws := .ws }}
+{{ $N := len $toks }}
+{{ $hard := float .hard }}
+{{ $balance := .balance }}
+{{ $reBreak := "[，。、；：？！）〕〉》」』】｝”’…,.!?;:%)\\]]" }}
+{{ $reOpen := "^[（〔〈《「『【｛“‘(\\[]$" }}
+{{ $reSpace := "^ +$" }}
+{{ $hangMax := mul $hard 1.06 }}
+
+{{ $cum := slice 0.0 }}
+{{ $c := 0.0 }}
+{{ range $ws }}{{ $c = add $c . }}{{ $cum = $cum | append $c }}{{ end }}
+{{ $total := index $cum $N }}
+{{ $L := float (.plan | default 0) }}
+{{ if lt $L 1.0 }}{{ $L = math.Ceil (div $total $hard) }}{{ end }}
+{{ if and $balance (lt $L 2.0) }}{{ $L = 2.0 }}{{ end }}
+
+{{ $s := newScratch }}
+{{ $s.Set "out" slice }}{{ $s.Set "start" 0 }}{{ $s.Set "bad" 0 }}{{ $s.Set "lastw" 0.0 }}{{ $s.Set "wide" false }}
+
+{{ range seq 12 }}
+  {{/* 行首不吃空格 */}}
+  {{ range $i, $tok := $toks }}
+    {{ if and (eq $i ($s.Get "start")) (findRE $reSpace $tok) }}{{ $s.Set "start" (add $i 1) }}{{ end }}
+  {{ end }}
+  {{ $st := int ($s.Get "start") }}
+  {{ if lt $st $N }}
+    {{ $base := index $cum $st }}
+    {{ $r := sub $L (len ($s.Get "out")) }}
+    {{ $target := $hard }}
+    {{ if and $balance (gt $r 0) }}{{ $target = math.Min $hard (mul 1.10 (div (sub $total $base) $r)) }}{{ end }}
+    {{ $cap := math.Min (mul $target 1.35) $hard }}
+
+    {{/* 1) 贪心找行尾 */}}
+    {{ $s.Set "e" $st }}{{ $s.Set "hang" false }}{{ $s.Set "done" false }}
+    {{ range $i, $tok := $toks }}
+      {{ if and (ge $i $st) (not ($s.Get "done")) }}
+        {{ $w := sub (index $cum (add $i 1)) $base }}
+        {{ if or (eq $i $st) (le $w $target) }}
+          {{ $s.Set "e" $i }}
+          {{ if and (eq $i $st) (gt $w $hard) }}{{ $s.Set "wide" true }}{{ end }}
+        {{ else if and (findRE $reBreak $tok) (le $w $hangMax) }}
+          {{ $s.Set "e" $i }}{{ $s.Set "hang" true }}{{ $s.Set "done" true }}
+        {{ else }}
+          {{ $s.Set "done" true }}
+        {{ end }}
+      {{ end }}
+    {{ end }}
+
+    {{ if not ($s.Get "hang") }}
+      {{ $e := int ($s.Get "e") }}
+      {{ $isBad := false }}
+      {{ if lt (add $e 1) $N }}
+        {{/* 切在两个汉字之间才算劣质；标点后、破折号后、起始括号/书名号之前换行都是好断点 */}}
+        {{ $isBad = and (partial "og/cjk.html" (index $toks $e)) (partial "og/cjk.html" (index $toks (add $e 1))) (not (findRE $reBreak (index $toks $e))) (not (findRE "^—$" (index $toks $e))) (not (findRE $reOpen (index $toks (add $e 1)))) }}
+      {{ end }}
+      {{ $s.Set "snap" false }}
+      {{ if $isBad }}
+        {{/* 2a 向后吸附 */}}
+        {{ range $i, $tok := $toks }}
+          {{ if and (gt $i $e) (not ($s.Get "snap")) (le (sub (index $cum (add $i 1)) $base) $cap) (findRE $reBreak $tok) }}
+            {{ $s.Set "e" $i }}{{ $s.Set "snap" true }}
+          {{ end }}
+        {{ end }}
+        {{/* 2b 向前吸附：回到行内上一个标点或词边界 */}}
+        {{ if and (not ($s.Get "snap")) (gt $e (add $st 1)) }}
+          {{ range $j := seq $e -1 (add $st 1) }}
+            {{ $i := sub $j 1 }}
+            {{ if and (gt $i $st) (not ($s.Get "snap")) (ge (sub (index $cum (add $i 1)) $base) (mul $target 0.62)) (or (findRE $reBreak (index $toks $i)) (and (lt (add $i 1) $N) (findRE $reSpace (index $toks (add $i 1))))) }}
+              {{ $s.Set "e" $i }}{{ $s.Set "snap" true }}
+            {{ end }}
+          {{ end }}
+        {{ end }}
+        {{ if not ($s.Get "snap") }}{{ $s.Set "bad" (add ($s.Get "bad") 1) }}{{ end }}
+      {{ end }}
+    {{ end }}
+
+    {{/* 闭合标点不落行首：悬挂收下；连续标点（…… ”。 空格+》）整体跟随 */}}
+    {{ $s.Set "absorb" true }}
+    {{ range $i, $tok := $toks }}
+      {{ $e := int ($s.Get "e") }}
+      {{ if and (eq $i (add $e 1)) ($s.Get "absorb") }}
+        {{ $w := sub (index $cum (add $i 1)) $base }}
+        {{ $closer := findRE $reBreak $tok }}
+        {{ $spaceCloser := and (findRE $reSpace $tok) (lt (add $i 1) $N) (findRE $reBreak (index $toks (add $i 1))) }}
+        {{ if or (and $closer (or (le $w $hangMax) (findRE $reBreak (index $toks $e)))) (and $spaceCloser (le (add $w 1.0) $hangMax)) }}
+          {{ $s.Set "e" $i }}
+        {{ else }}
+          {{ $s.Set "absorb" false }}
+        {{ end }}
+      {{ end }}
+    {{ end }}
+    {{/* 行尾不留起始标点 */}}
+    {{ if and (gt ($s.Get "e") $st) (findRE $reOpen (index $toks ($s.Get "e"))) }}
+      {{ $s.Set "e" (sub ($s.Get "e") 1) }}
+    {{ end }}
+
+    {{ $e := int ($s.Get "e") }}
+    {{ $line := trim (delimit (first (add 1 (sub $e $st)) (after $st $toks)) "") " " }}
+    {{ $s.Set "out" ($s.Get "out" | append $line) }}
+    {{ $s.Set "lastw" (sub (index $cum (add $e 1)) $base) }}
+    {{ $s.Set "start" (add $e 1) }}
+  {{ end }}
+{{ end }}
+
+{{/* 孤行：末行过短 */}}
+{{ if and (gt (len ($s.Get "out")) 1) (lt ($s.Get "lastw") (mul $hard 0.22)) }}
+  {{ $s.Set "bad" (add ($s.Get "bad") 1) }}
+{{ end }}
+
+{{ return dict "lines" ($s.Get "out") "bad" ($s.Get "bad") "wide" ($s.Get "wide") }}

@@ -1,0 +1,8 @@
+{{/* og/coverable.html — 标题的每个字符是否都在分享卡字体子集内。缺字的页面不生成卡片，回退默认品牌卡。
+     ctx: dict "text" string "charset" string。返回 bool */}}
+{{ $charset := .charset }}
+{{ $ok := true }}
+{{ range split .text "" }}
+  {{ if and $ok (not (strings.Contains $charset .)) }}{{ $ok = false }}{{ end }}
+{{ end }}
+{{ return $ok }}

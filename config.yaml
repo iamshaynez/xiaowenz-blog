@@ -123,6 +123,10 @@ params:
   heroLead: "一个写了将近20年的博客，突然开始有趣起来了……"
   footerDesc: "从专业到经营：经营自己、经营组织、经营业务。持续记录技术管理、AI 实践、软件工程、职业发展与商业分析，同步更新小宇宙播客「三杯过后」与职场管理咨询思考。"
   author: "Xiaowen Zhang"
+  # —— 文章 OG 分享卡（构建期按标题生成，themes/xuanmo/layouts/partials/og/）——
+  og:
+    brand: "Xiaowen.Z Deployed"   # 卡片署名
+    sections: ["blog"]            # 这些 section 的文章页生成标题卡；显式 og_image 始终优先，播客页固定用品牌卡
   # —— 动态服务对接（core）——
   coreAPI: "https://core.xiaowenz.com"      # core 服务地址：评论/订阅/统计
   turnstileSiteKey: "0x4AAAAAAD9ld48ic8P_EOhV"   # Cloudflare Turnstile site key（公开标识符，可入公开仓库）

@@ -1,0 +1,2 @@
+{{/* og/cjk.html — token 的首字符是否为非 ASCII（汉字/全角）。输入: string，返回 bool */}}
+{{ return ne (len (index (split . "") 0)) 1 }}

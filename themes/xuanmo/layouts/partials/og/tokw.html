@@ -1,0 +1,24 @@
+{{/* og/tokw.html — 估算一个 token 的排版宽度（单位 em）。输入: string
+     保守估算：汉字/全角 1.0；西文按字符类别累加并略偏宽——估宽了只是早折一行，估窄了会溢出画面。 */}}
+{{ $t := . }}
+{{ $w := 0.0 }}
+{{ if findRE "^ +$" $t }}
+  {{ $w = mul 0.3 (len $t) }}
+{{ else }}
+  {{ range split $t "" }}
+    {{ if eq (len .) 1 }}
+      {{ if findRE "^[ilIJjtf.,:;'!|/()\\[\\]`-]$" . }}
+        {{ $w = add $w 0.32 }}
+      {{ else if findRE "^[A-ZmwMW@%]$" . }}
+        {{ $w = add $w 0.72 }}
+      {{ else if findRE "^[0-9]$" . }}
+        {{ $w = add $w 0.56 }}
+      {{ else }}
+        {{ $w = add $w 0.57 }}
+      {{ end }}
+    {{ else }}
+      {{ $w = add $w 1.0 }}
+    {{ end }}
+  {{ end }}
+{{ end }}
+{{ return $w }}

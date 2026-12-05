@@ -22,6 +22,7 @@ content/
   recipes/{slug}.md       # 菜谱，URL = /recipes/{slug}（拼音 slug，frontmatter 带 category 分类；/_index.md 为手工维护的索引页）
   pages/*.md              # 独立页（about / read-books / search / subscribed ...）
 themes/xuanmo/            # 玄墨主题（自研，Typlog 版移植）
+scripts/og/               # 文章分享卡：build_assets.py 重建物料、check_cards.py 构建后检查、src/ 手做卡源稿
 scripts/sync/             # Typlog 内容同步脚本 + 媒体清单（迁移一次性用途）
 media-sync/               # 已下载的媒体原件（gitignored，待传 R2）
 ```
@@ -65,6 +66,15 @@ git config core.hooksPath .githooks      # 一次性启用 pre-push 自动跑（
 ```
 
 CI（`content-lint` 工作流）在每次 push/PR 上提供同样检查的快速失败信号；Pages 构建不看它状态，所以本地钩子是第一道闸。
+
+### 文章分享卡（OG）
+
+博客文章的 `og:image` 在构建期按标题生成（1200×630，分栏·水墨，与手做的 og-site / og-about 同一构图），不再全部共用一张品牌卡。
+
+- **回退链**：页面显式 `og_image` > 播客品牌卡 > 生成的标题卡（`params.og.sections`，默认只有 blog）> 文章封面 > `og/og-site.png`。
+- **产物**：`/og/bg-split_hu_<哈希>.png`，每篇约 240KB。哈希随标题与背景图变化，改标题即换 URL，各平台缓存的旧卡随之失效；全站构建多出 1–2 秒。
+- **字体**：标题用思源宋体子集、署名用 Libre Baskerville 子集（`themes/xuanmo/assets/fonts/`，SIL OFL，协议文本随附），覆盖 GB2312 全部汉字。标题含子集外字符（生僻字、emoji）时该页回退为默认品牌卡，`lint-content.py` 会提醒。
+- **改版式或换字体**：折行与字号规则在 `themes/xuanmo/layouts/partials/og/`；物料用 `scripts/og/build_assets.py` 重建（换字体时递增文件名里的版本号）；改完跑 `python3 scripts/og/check_cards.py` 检查全部卡片的标题有没有越界。
 
 ## URL 策略（重要）
 

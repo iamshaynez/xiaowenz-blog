@@ -33,15 +33,28 @@
 {{ if not $desc }}{{ $desc = $params.description | default "" }}{{ end }}
 
 {{/* —— og image ——
-     页面显式声明 og_image 优先（仅作社交分享卡，不触发正文头图）；其次播客页统一品牌卡；其次文章封面；否则全站默认品牌卡 og/og-site.png。
-     og-podcast / og-about 源稿 scripts/og/src/*.svg（render.sh 渲染，1200×630）；og-site 源稿 scripts/og/src/og-site.master.png。 */}}
+     页面显式声明 og_image 优先（仅作社交分享卡，不触发正文头图）；其次播客页统一品牌卡；
+     其次 params.og.sections 里各 section 的文章页，用构建期按标题生成的分享卡（partials/og/）；
+     其次文章封面；否则全站默认品牌卡 og/og-site.png。
+     手做卡源稿：og-podcast / og-about 见 scripts/og/src/*.svg（render.sh 渲染，1200×630），og-site 见 scripts/og/src/og-site.master.png。
+     生成卡物料在主题 assets/og/ 与 assets/fonts/，由 scripts/og/build_assets.py 重建；产物路径带内容哈希，改标题即换 URL。 */}}
 {{ $cover := partial "util/cover.html" . }}
+{{ $ogConf := $params.og | default dict }}
+{{ $ogCard := "" }}
+{{ if and .IsPage (not .Params.og_image) (not $isEpisode) (in ($ogConf.sections | default (slice "blog")) .Section) }}
+  {{ $ogCard = partial "og/card.html" (dict
+    "title" (.Title | plainify | htmlUnescape)
+    "date" (cond .Date.IsZero "" (.Date.Format "2006.01.02"))
+    "brand" ($ogConf.brand | default "Xiaowen.Z Deployed")) }}
+{{ end }}
 {{ $ogImage := "og/og-site.png" | absURL }}
 {{ $bigCard := true }}
 {{ if .Params.og_image }}
   {{ $ogImage = .Params.og_image | absURL }}
 {{ else if $isEpisode }}
   {{ $ogImage = "og/og-podcast.png" | absURL }}
+{{ else if $ogCard }}
+  {{ $ogImage = $ogCard.Permalink }}
 {{ else if $cover }}
   {{ $ogImage = $cover | absURL }}
 {{ end }}

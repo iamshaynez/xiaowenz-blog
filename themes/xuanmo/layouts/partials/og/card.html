@@ -1,0 +1,35 @@
+{{/* og/card.html — 文章 OG 分享卡（分栏·水墨，1200×630），构建期按标题生成。
+     版式：左侧水墨西洋杯（assets/og/bg-split.png，裁自 og-site 品牌卡左半）｜发丝线｜右侧署名、标题、日期与朱红印章。
+     与手做的 og-site / og-about 同一构图。
+
+     ctx: dict "title" string  "date" string（已格式化，可空）  "brand" string（署名）
+     返回: image resource；物料缺失或标题含字体子集外的字符时返回 ""，由调用方回退默认品牌卡。
+
+     Hugo 0.164 实测备注：
+       - images.Text 只按空格折行，中文不会自动换行——折行由 og/fit → og/wrap → og/pass 完成；
+       - 每次 images.Text 都重新读取并解析字体：标题用一份较大的中文字体，署名与日期用另一份小字体；
+       - 三层文字放进同一次 images.Filter，只落一个图片产物；
+       - 产物哈希随标题与背景图变化，但不含字体字节：字体文件名带版本号（-v1），换字体时递增；
+       - options map 每次调用都要新建（og/txt.html）；
+       - 一个模板只能有一个 return，且 return 不能接管道（会直接返回管道的第一个值）。 */}}
+{{ $bg := resources.Get "og/bg-split.png" }}
+{{ $serif := resources.Get "fonts/xuanmo-og-serif-sc-semibold-v1.otf" }}
+{{ $latin := resources.Get "fonts/xuanmo-og-latin-serif-v1.ttf" }}
+{{ $charset := resources.Get "og/charset.txt" }}
+{{ $title := trim (replaceRE "\\s+" " " (.title | string)) " " }}
+{{ $out := "" }}
+{{ if and $bg $serif $latin $charset (partial "og/coverable.html" (dict "text" $title "charset" $charset.Content)) }}
+  {{ $f := partial "og/fit.html" (dict "text" $title "box" 640 "ascent" 1.151) }}
+  {{/* 有单个词比一行还宽（如一长串 URL）时，最小字号也放不下——回退默认品牌卡，不出溢出的卡 */}}
+  {{ if not $f.wide }}
+    {{ $fBrand := partial "og/txt.html" (dict "text" .brand "font" $latin "size" 22 "color" "#3E3930" "x" 480 "y" 120 "alignx" "left" "aligny" "bottom") }}
+    {{ $fTitle := partial "og/txt.html" (dict "text" (delimit $f.lines "\n") "font" $serif "size" $f.size "linespacing" $f.linespacing "color" "#1A1815" "x" 480 "y" (sub 318 $f.lift) "alignx" "left" "aligny" "center") }}
+    {{ if .date }}
+      {{ $fDate := partial "og/txt.html" (dict "text" .date "font" $latin "size" 20 "color" "#8E8574" "x" 522 "y" 507 "alignx" "left" "aligny" "bottom") }}
+      {{ $out = $bg | images.Filter $fBrand $fTitle $fDate }}
+    {{ else }}
+      {{ $out = $bg | images.Filter $fBrand $fTitle }}
+    {{ end }}
+  {{ end }}
+{{ end }}
+{{ return $out }}

@@ -1,0 +1,13 @@
+{{/* og/txt.html — 返回 images.Text 过滤器。
+     ctx: dict "text" "font"(resource) "size" "x" "y" "color" "alignx" "aligny" "linespacing"
+     每次调用都新建 options dict：Hugo 会原地改写这个 map，同一个 dict 用第二次会报 invalid text font source。 */}}
+{{ $d := . }}
+{{ return images.Text $d.text (dict
+  "font" $d.font
+  "size" $d.size
+  "linespacing" ($d.linespacing | default 0)
+  "color" ($d.color | default "#1A1815")
+  "x" $d.x
+  "y" $d.y
+  "alignx" ($d.alignx | default "left")
+  "aligny" ($d.aligny | default "top")) }}

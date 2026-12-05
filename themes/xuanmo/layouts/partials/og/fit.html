@@ -1,0 +1,42 @@
+{{/* og/fit.html — 选字号并折行。
+     从大到小尝试 (字号, 行数) 阶梯：优先取「放得下且零劣质断点」的最大字号；没有干净断点就取第一个
+     放得下的；都放不下则用最后一档并省略。干净断点只在与首个放得下的档位相隔 2 档以内才值得换，
+     避免为了干净把字号压得太小。
+     ctx: dict "text" string "box" float(标题区宽度 px) "ascent" float(字体上升度, em)
+     返回: dict "size" "lines" "linespacing" "truncated" "bad" "wide" "lift" "max"(em)
+     实测（2026-12，全部 160 篇博客标题）：字号 40–68px，一到四行，零截断。 */}}
+{{ $text := .text }}
+{{ $box := float .box }}
+{{ $ascent := float .ascent }}
+{{ $steps := slice
+  (dict "size" 68 "lines" 1)
+  (dict "size" 60 "lines" 2)
+  (dict "size" 52 "lines" 2)
+  (dict "size" 54 "lines" 3)
+  (dict "size" 46 "lines" 4)
+  (dict "size" 40 "lines" 5)
+  (dict "size" 36 "lines" 6) }}
+{{ $first := dict }}
+{{ $clean := dict }}
+{{ $last := dict }}
+{{ $fi := -1 }}
+{{ range $i, $st := $steps }}
+  {{ $max := mul 0.94 (div $box $st.size) }}
+  {{ $r := partial "og/wrap.html" (dict "text" $text "max" $max "lines" $st.lines) }}
+  {{ $res := dict
+    "size" $st.size
+    "lines" $r.lines
+    "truncated" $r.truncated
+    "bad" $r.bad
+    "wide" $r.wide
+    "max" $max
+    "linespacing" (math.Round (mul $st.size (sub 1.48 $ascent)))
+    "lift" (math.Round (mul 0.5 (mul $st.size (sub $ascent 0.74)))) }}
+  {{ $last = $res }}
+  {{/* 截断后的行数必然 ≤ n，所以被截断或有超宽 token 的结果不能算「放得下」 */}}
+  {{ $fits := and (not $r.truncated) (not $r.wide) }}
+  {{ if and (not $first) $fits }}{{ $first = $res }}{{ $fi = $i }}{{ end }}
+  {{ if and (not $clean) $fits (eq $r.bad 0) (le (sub $i $fi) 2) }}{{ $clean = $res }}{{ end }}
+{{ end }}
+{{ $out := $clean | default $first | default $last }}
+{{ return $out }}

@@ -142,6 +142,30 @@ if os.environ.get("LINT_OFFLINE") != "1":
     if not network_ok:
         print("⚠ core 不可达，播客对账跳过（仅本地校验生效）")
 
+# ── 分享卡字体覆盖（只提醒不拦截）──────────────────────────────────
+# 博客文章的 OG 分享卡在构建期按标题渲染（themes/xuanmo/layouts/partials/og/），标题字来自
+# 思源宋体子集，覆盖范围见 themes/xuanmo/assets/og/charset.txt。标题含子集外的字符
+# （生僻字、emoji…）时 Hugo 端自动回退为默认品牌卡 og/og-site.png；这里提前提醒，
+# 方便决定是改标题，还是用 scripts/og/build_assets.py 扩字符集。
+
+OG_CHARSET = ROOT / "themes" / "xuanmo" / "assets" / "og" / "charset.txt"
+
+def warn_og_charset() -> None:
+    if not OG_CHARSET.exists():
+        return
+    charset = set(OG_CHARSET.read_text(encoding="utf-8"))
+    for p in sorted((ROOT / "content").glob("blog/**/*.md")):
+        if p.stem == "_index":
+            continue
+        text = p.read_text(encoding="utf-8", errors="replace")
+        m = re.match(r"^---\n(.*?)\n---\n?", text, re.DOTALL)
+        title = str((yaml.safe_load(m.group(1)) or {}).get("title") or "") if m else ""
+        missing = sorted(set(title) - charset)
+        if missing:
+            print(f"⚠ {p}: 标题含分享卡字体子集外的字符 {''.join(missing)!r}，该页 OG 卡将回退为默认品牌卡")
+
+warn_og_charset()
+
 if problems:
     print(f"✗ 内容门禁未过（{len(problems)} 处）：")
     for p in problems:
