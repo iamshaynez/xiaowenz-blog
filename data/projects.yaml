@@ -51,3 +51,21 @@
   art: "toys"
   tone: "ink"
   size: "medium"
+
+- id: party
+  name: "碰头 PARTY"
+  description: "为家庭聚会做的多人联机游戏，人一碰头，快乐即刻开场。"
+  url: "https://party.xiaowenz.com"
+  category: "GAME NIGHT · MULTIPLAYER"
+  art: "party"
+  tone: "cream"
+  size: "wide"
+
+- id: pixel-city
+  name: "像素城市"
+  description: "一颗可以转动的像素星球，亮点是一座座活着的城——进去看昼夜，还能开车兜风。"
+  url: "https://city.xiaowenz.com"
+  category: "PIXEL WORLD · WEB GLOBE"
+  art: "globe"
+  tone: "ink"
+  size: "tall"

@@ -54,6 +54,22 @@
         <div class="project-city__skyline"><span class="project-city__rain"></span></div>
         <span class="project-city__word">成都</span>
         <span class="project-city__status">装修中</span>
+      {{ else if eq $project.art "party" }}
+        <div class="project-party__mark">
+          <span class="project-party__char project-party__char--one">碰</span>
+          <span class="project-party__spark project-party__spark--one">✦</span>
+          <span class="project-party__spark project-party__spark--two">✧</span>
+          <span class="project-party__char project-party__char--two">头</span>
+        </div>
+        <span class="project-party__caption">快乐即刻开场</span>
+      {{ else if eq $project.art "globe" }}
+        <div class="project-globe__sphere">
+          <span class="project-globe__meridian"></span>
+          <span class="project-globe__dot project-globe__dot--one"></span>
+          <span class="project-globe__dot project-globe__dot--two"></span>
+        </div>
+        <span class="project-globe__word">一颗星球，几座城</span>
+        <span class="project-globe__hint">拖动地球 · 点击红点进城</span>
       {{ else }}
         <span class="project-art__fallback">{{ $project.name }}</span>
       {{ end }}
