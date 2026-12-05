@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1200" height="630" viewBox="0 0 1200 630">
+  <!-- 关于 Xiaowen.Z — About 页专属 OG 卡，与 og-site.png 姊妹版式（渲染：scripts/og/render.sh → static/og/og-about.png） -->
+  <defs>
+    <clipPath id="leftHalf">
+      <rect x="0" y="0" width="600" height="630"/>
+    </clipPath>
+  </defs>
+
+  <!-- 左半：水墨旁轴相机与钢笔（1024×1024 超采样，左缘贴齐 0 零接缝且主体光学居中） -->
+  <rect x="0" y="0" width="600" height="630" fill="#F1E9D6"/>
+  <image href="og-about-art.png" x="0" y="-18" width="664" height="664" clip-path="url(#leftHalf)"/>
+
+  <!-- 右半：温润素宣底（与 og-site.png 右侧一致） -->
+  <rect x="600" y="0" width="600" height="630" fill="#EFE6D2"/>
+
+  <!-- 中缝发丝线 -->
+  <line x1="600" y1="0" x2="600" y2="630" stroke="#5A5342" stroke-width="1.2" opacity="0.72"/>
+
+  <!-- 右半排版：轻松、留白、克制 -->
+  <g text-anchor="middle">
+    <!-- 主名 -->
+    <text x="900" y="276" font-family="Baskerville, Songti SC, Georgia, serif" font-weight="400" font-size="78"
+          fill="#1A1815" letter-spacing="1">Xiaowen.Z</text>
+
+    <!-- 简短一句介绍（末位全角句号做光学居中补偿） -->
+    <text x="909" y="348" font-family="Songti SC, STSong, serif" font-weight="500" font-size="27"
+          fill="#3E3930" letter-spacing="2">20 年打工生涯，也喜欢写字。</text>
+
+    <!-- 朱红印章方块（呼应 og-site.png） -->
+    <rect x="884" y="424" width="32" height="32" fill="#94241A"/>
+
+    <!-- 底部极轻坐标 -->
+    <text x="900" y="562" font-family="Hiragino Sans GB, PingFang SC, sans-serif" font-size="16"
+          fill="#8E8574" letter-spacing="3.5">xiaowenz.com/about</text>
+  </g>
+</svg>
