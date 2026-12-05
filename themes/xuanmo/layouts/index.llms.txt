@@ -22,9 +22,8 @@
 {{- end }}
 
 ## 核心页面
-- [关于 Xiaowen.Z]({{ "about" | absURL }}): 个人背景、工程与管理经历、长期写作与公开探索方向。
+- [关于 Xiaowen.Z（含合作与咨询服务）]({{ "about" | absURL }}): 个人背景、核心观点、精力分配，以及企业技术/AI 落地顾问、1 对 1 职场与管理咨询和爱发电支持说明（服务锚点：{{ "about#service" | absURL }}）。
 - [三杯过后播客]({{ "episodes/" | absURL }}): 同步更新于小宇宙的个人单口播客，探讨技术管理、AI、商业与职业发展。
-- [职场与技术管理咨询、职业发展陪跑及爱发电]({{ "service-and-afdian" | absURL }}): 1 对 1 职场与管理咨询探讨及支持方式说明。
 - [商业分析报告]({{ "business-reports" | absURL }}): 基于自研商业分析 Agent Loop 的企业商业模式拆解报告。
 - [Side Projects]({{ "projects" | absURL }}): AI 问答智能体、工程实践与个人实验项目集合。
 - [我的阅读记录]({{ "read-books" | absURL }}): 长期书单与商业、管理、技术阅读沉淀。

@@ -12,13 +12,16 @@
 /about /about/ 200
 /read-books /read-books/ 200
 /run-a-uk-company /run-a-uk-company/ 200
-/service-and-afdian /service-and-afdian/ 200
 /business-reports /business-reports/ 200
 /projects /projects/ 200
 /search /search/ 200
 /server-recommend /server-recommend/ 200
 /subscribed /subscribed/ 200
 /subscribe-expired /subscribe-expired/ 200
+
+# Service & Afdian merged into /about#service (2026-12)
+/service-and-afdian /about#service 301
+/service-and-afdian/ /about#service 301
 
 # Legacy auxiliary feeds (Typlog used to serve these; fold them into the canonical feeds)
 /feed.json /feed.xml 301

@@ -166,18 +166,16 @@
       "inLanguage" "zh-CN"
       "mainEntity" $person
     -}}
-    {{- $graph = $graph | append $profile $breadcrumb -}}
-  {{- else if eq $page.RelPermalink "/service-and-afdian/" -}}
     {{- $svc := dict
       "@type" "Service"
-      "name" "职场与技术管理咨询、职业发展陪跑服务"
+      "name" "企业技术与 AI 落地顾问、1 对 1 职场与技术管理咨询陪跑"
       "description" $desc
-      "url" $canon
+      "url" (printf "%s#service" $canon)
       "provider" $person
-      "serviceType" (slice "技术管理咨询" "职场与职业发展咨询" "管理陪跑" "商业与 AI 实践顾问")
+      "serviceType" (slice "企业技术与 AI 落地顾问" "技术管理咨询" "职场与职业发展咨询" "管理陪跑")
       "areaServed" "CN"
     -}}
-    {{- $graph = $graph | append $svc $breadcrumb -}}
+    {{- $graph = $graph | append $profile $svc $breadcrumb -}}
   {{- else if or $page.IsSection (eq $page.Kind "taxonomy") (eq $page.Kind "term") -}}
     {{- $col := dict
       "@type" "CollectionPage"
