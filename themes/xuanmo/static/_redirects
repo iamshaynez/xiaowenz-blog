@@ -11,12 +11,13 @@
 
 /about /about/ 200
 /read-books /read-books/ 200
-# Reading lists: yearly 2021-2025 and the detective-fiction list, Typlog-era slashless URLs (restored 2026-12)
+# Reading lists: yearly 2021-2026 and the detective-fiction list, Typlog-era slashless URLs (restored 2026-12)
 /read-2021 /read-2021/ 200
 /read-2022 /read-2022/ 200
 /read-2023 /read-2023/ 200
 /read-2024 /read-2024/ 200
 /read-2025 /read-2025/ 200
+/read-2026 /read-2026/ 200
 /read-detective /read-detective/ 200
 /run-a-uk-company /run-a-uk-company/ 200
 /business-reports /business-reports/ 200
