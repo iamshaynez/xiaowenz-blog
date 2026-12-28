@@ -1,0 +1,1166 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-pagefind-ignore="all">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI 赋能企业落地：从模型认知到方案选择</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=DM+Sans:wght@400;500&family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        /* ===========================================
+           1. VIEWPORT BASE — FIXED 16:9 STAGE
+           (full contents of viewport-base.css)
+           =========================================== */
+        html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; background: var(--stage-bg, #1C2644); }
+        .deck-viewport { position: fixed; inset: 0; overflow: hidden; background: var(--stage-bg, #1C2644); }
+        .deck-stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden; transform-origin: 0 0; background: var(--slide-bg, #1C2644); }
+        .slide { position: absolute; inset: 0; width: 1920px; height: 1080px; overflow: hidden; display: block; visibility: hidden; opacity: 0; pointer-events: none; background: var(--slide-bg, #1C2644); }
+        .slide.active, .slide.visible { visibility: visible; opacity: 1; pointer-events: auto; z-index: 1; }
+        img, video, canvas, svg { max-width: 100%; max-height: 100%; }
+        .deck-controls { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 1000; }
+        @media print { html, body { width: 1920px; height: auto; overflow: visible; background: #fff; } .deck-viewport { position: static; overflow: visible; background: #fff; } .deck-stage { position: static; width: auto; height: auto; transform: none !important; background: none; } .slide { position: relative; display: block !important; visibility: visible !important; opacity: 1 !important; pointer-events: auto !important; width: 1920px; height: 1080px; break-after: page; page-break-after: always; } .slide:last-child { break-after: auto; page-break-after: auto; } .deck-controls { display: none !important; } }
+        @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.2s !important; } }
+
+        /* ===========================================
+           2. DESIGN SYSTEM — SIGNAL (CJK ADAPTED)
+           =========================================== */
+        :root {
+            --navy: #1C2644;
+            --navy-alt: #232F55;
+            --cream: #F0ECE3;
+            --cream-alt: #E6E0D4;
+            --text-warm: #E2DCD0;
+            --text-muted-dark: #8A96A8;
+            --text-hint-dark: #4E5A6E;
+            --ink: #1A2030;
+            --text-muted-light: #5A6270;
+            --text-hint-light: #9AA0A8;
+            --gold: #C8A870;
+            --border-dark: #2E3D5C;
+            --border-light: #CAC4B4;
+
+            --font-display: 'Source Serif 4', 'Noto Sans SC', Georgia, serif;
+            --font-body: 'DM Sans', 'Noto Sans SC', sans-serif;
+            --font-mono: 'IBM Plex Mono', 'Noto Sans SC', monospace;
+
+            --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+            --duration-normal: 0.7s;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        /* Surfaces */
+        .surface-navy {
+            background: var(--navy);
+            color: var(--text-warm);
+            --surface-text: var(--text-warm);
+            --surface-muted: var(--text-muted-dark);
+            --surface-hint: var(--text-hint-dark);
+            --surface-border: var(--border-dark);
+        }
+        .surface-cream {
+            background: var(--cream);
+            color: var(--ink);
+            --surface-text: var(--ink);
+            --surface-muted: var(--text-muted-light);
+            --surface-hint: var(--text-hint-light);
+            --surface-border: var(--border-light);
+        }
+
+        /* 80px grid texture on dark slides only */
+        .surface-navy::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+            background-size: 80px 80px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Chrome bars */
+        .chrome-bar {
+            position: absolute;
+            top: 42px;
+            left: 140px;
+            right: 140px;
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            border-bottom: 1px solid var(--surface-border);
+            padding-bottom: 14px;
+            z-index: 2;
+        }
+        .foot-bar {
+            position: absolute;
+            bottom: 42px;
+            left: 140px;
+            right: 140px;
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            border-top: 1px solid var(--surface-border);
+            padding-top: 14px;
+            z-index: 2;
+        }
+        .no-chrome .chrome-bar,
+        .no-chrome .foot-bar { display: none; }
+
+        /* Content frame for chromed slides */
+        .frame {
+            position: absolute;
+            top: 110px;
+            bottom: 96px;
+            left: 140px;
+            right: 140px;
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Typography */
+        .display {
+            font-family: var(--font-display);
+            font-size: 154px;
+            font-weight: 700;
+            line-height: 1.05;
+            letter-spacing: -0.01em;
+            color: var(--surface-text);
+        }
+        .h1 {
+            font-family: var(--font-display);
+            font-size: 78px;
+            font-weight: 600;
+            line-height: 1.12;
+            letter-spacing: -0.01em;
+            color: var(--surface-text);
+        }
+        .h2 {
+            font-family: var(--font-display);
+            font-size: 54px;
+            font-weight: 600;
+            line-height: 1.18;
+            color: var(--surface-text);
+            margin-bottom: 18px;
+        }
+        .h3 {
+            font-family: var(--font-display);
+            font-size: 32px;
+            font-weight: 600;
+            line-height: 1.25;
+            color: var(--surface-text);
+            margin-bottom: 10px;
+        }
+        .lead {
+            font-family: var(--font-body);
+            font-size: 26px;
+            font-weight: 400;
+            line-height: 1.55;
+            color: var(--surface-text);
+        }
+        .body {
+            font-family: var(--font-body);
+            font-size: 21px;
+            font-weight: 400;
+            line-height: 1.7;
+            color: var(--surface-muted);
+        }
+        .caption {
+            font-family: var(--font-body);
+            font-size: 17px;
+            font-weight: 400;
+            line-height: 1.5;
+            color: var(--surface-hint);
+        }
+        .label {
+            font-family: var(--font-mono);
+            font-size: 15px;
+            font-weight: 500;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--surface-hint);
+        }
+
+        /* Emphasis: gold color; CJK has no italic axis */
+        em {
+            font-style: normal;
+            color: var(--gold);
+        }
+
+        /* Signal primitives */
+        .kicker {
+            font-family: var(--font-mono);
+            font-size: 15px;
+            font-weight: 500;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--gold);
+            margin-bottom: 14px;
+        }
+        .gold-rule {
+            width: 36px;
+            height: 1px;
+            background: var(--gold);
+            margin-bottom: 28px;
+        }
+        .stat-value {
+            font-family: var(--font-display);
+            font-size: 86px;
+            font-weight: 600;
+            line-height: 1;
+            letter-spacing: -0.02em;
+            color: var(--gold);
+            margin-bottom: 8px;
+        }
+        .stat-label {
+            font-family: var(--font-mono);
+            font-size: 15px;
+            font-weight: 500;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--surface-hint);
+            margin-bottom: 12px;
+        }
+
+        /* Layout helpers */
+        .row { display: flex; gap: 40px; }
+        .row > * { flex: 1; }
+        .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; }
+        .three-col { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; }
+        .four-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 32px 40px; }
+
+        /* Components */
+        .stat-card {
+            border-top: 1px solid var(--surface-border);
+            padding-top: 24px;
+        }
+        .card {
+            border-top: 1px solid var(--surface-border);
+            padding-top: 22px;
+        }
+        .card .body { margin-top: 8px; }
+        .insight {
+            border-left: 3px solid var(--gold);
+            padding-left: 24px;
+            margin-top: 28px;
+        }
+        .insight .lead { color: var(--surface-text); }
+
+        /* Lists */
+        .bullet-list { list-style: none; }
+        .bullet-list li {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 18px;
+            font-family: var(--font-body);
+            font-size: 21px;
+            line-height: 1.65;
+            color: var(--surface-muted);
+        }
+        .bullet-list li::before {
+            content: '—';
+            font-family: var(--font-mono);
+            color: var(--gold);
+            flex-shrink: 0;
+        }
+        .bullet-list strong { color: var(--surface-text); font-weight: 500; }
+
+        .numbered-list { display: flex; flex-direction: column; gap: 28px; }
+        .numbered-item {
+            display: flex;
+            gap: 24px;
+            border-top: 1px solid var(--surface-border);
+            padding-top: 24px;
+        }
+        .numbered-item .num {
+            font-family: var(--font-mono);
+            font-size: 28px;
+            font-weight: 500;
+            color: var(--gold);
+            line-height: 1;
+        }
+
+        /* Compare panels */
+        .compare {
+            display: grid;
+            grid-template-columns: 1fr 1px 1fr;
+            gap: 48px;
+            margin-top: 10px;
+        }
+        .compare .divider { background: var(--surface-border); }
+        .compare .panel { padding-top: 12px; }
+
+        /* Pyramid / tier list */
+        .pyramid { display: flex; flex-direction: column; gap: 14px; margin-top: 18px; }
+        .pyramid-band {
+            display: flex;
+            align-items: baseline;
+            gap: 20px;
+            border-left: 3px solid var(--gold);
+            padding: 18px 24px;
+            font-family: var(--font-body);
+            font-size: 22px;
+            line-height: 1.5;
+            color: var(--surface-text);
+            background: rgba(200, 168, 112, 0.06);
+        }
+        .pyramid-band .num {
+            font-family: var(--font-mono);
+            font-size: 18px;
+            color: var(--gold);
+        }
+
+        /* Table ledger */
+        .ledger { width: 100%; border-collapse: collapse; margin-top: 18px; }
+        .ledger th,
+        .ledger td {
+            text-align: left;
+            padding: 20px 16px;
+            border-bottom: 1px solid var(--surface-border);
+            font-family: var(--font-body);
+            font-size: 21px;
+            line-height: 1.55;
+            color: var(--surface-muted);
+        }
+        .ledger th {
+            font-family: var(--font-mono);
+            font-size: 14px;
+            font-weight: 500;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--surface-hint);
+            border-bottom: 1.5px solid var(--surface-border);
+            padding-bottom: 14px;
+        }
+        .ledger td:first-child { color: var(--surface-text); font-weight: 500; }
+
+        /* Cycle step */
+        .cycle-step {
+            border-top: 2px solid var(--gold);
+            padding-top: 22px;
+        }
+        .cycle-step .step-num {
+            font-family: var(--font-mono);
+            font-size: 22px;
+            color: var(--gold);
+            margin-bottom: 10px;
+        }
+
+        /* Title slide layout */
+        .title-slide {
+            padding: 56px 140px 52px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .title-hero { max-width: 1320px; }
+        .title-slide .display { margin-bottom: 30px; }
+        .title-slide .lead { max-width: 840px; }
+        .title-foot {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            border-top: 1px solid var(--surface-border);
+            padding-top: 22px;
+        }
+        .top-label { margin-bottom: 80px; }
+
+        /* Quote */
+        .quote {
+            font-family: var(--font-display);
+            font-size: 48px;
+            font-weight: 400;
+            line-height: 1.3;
+            color: var(--surface-text);
+            margin: 24px 0;
+            padding-left: 28px;
+            border-left: 3px solid var(--gold);
+        }
+
+        /* Closing slide */
+        .closing-slide {
+            padding: 56px 140px 52px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        .closing-slide .h1 { margin-bottom: 28px; }
+        .closing-slide .lead { max-width: 820px; }
+
+        /* Chapter slide */
+        .chapter-slide {
+            padding: 56px 140px 52px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        .chapter-slide .h1 { margin-bottom: 28px; }
+        .chapter-slide .lead { max-width: 840px; }
+
+        /* Reveal animations */
+        .reveal {
+            opacity: 0;
+            transform: translateY(28px);
+            transition: opacity var(--duration-normal) var(--ease-out-expo),
+                        transform var(--duration-normal) var(--ease-out-expo);
+        }
+        .slide.visible .reveal {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .slide.visible .reveal:nth-child(1) { transition-delay: 0.08s; }
+        .slide.visible .reveal:nth-child(2) { transition-delay: 0.16s; }
+        .slide.visible .reveal:nth-child(3) { transition-delay: 0.24s; }
+        .slide.visible .reveal:nth-child(4) { transition-delay: 0.32s; }
+        .slide.visible .reveal:nth-child(5) { transition-delay: 0.40s; }
+        .slide.visible .reveal:nth-child(6) { transition-delay: 0.48s; }
+        .slide.visible .reveal:nth-child(7) { transition-delay: 0.56s; }
+        .slide.visible .reveal:nth-child(8) { transition-delay: 0.64s; }
+
+        .gold-rule {
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.8s var(--ease-out-expo) 0.35s;
+        }
+        .slide.visible .gold-rule {
+            transform: scaleX(1);
+        }
+
+        /* Deck controls outside stage */
+        .deck-controls {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            background: rgba(26, 38, 68, 0.85);
+            backdrop-filter: blur(4px);
+            padding: 10px 18px;
+            border-radius: 4px;
+            color: var(--text-warm);
+            font-family: var(--font-mono);
+            font-size: 13px;
+            letter-spacing: 0.06em;
+        }
+        .deck-controls button {
+            background: transparent;
+            border: 1px solid rgba(226, 220, 208, 0.25);
+            color: var(--text-warm);
+            font-family: var(--font-mono);
+            font-size: 13px;
+            padding: 6px 12px;
+            cursor: pointer;
+            border-radius: 0;
+        }
+        .deck-controls button:hover { background: rgba(226, 220, 208, 0.12); }
+
+        /* Inline editing */
+        .edit-hotzone {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 80px;
+            height: 80px;
+            z-index: 10000;
+            cursor: pointer;
+        }
+        .edit-toggle {
+            position: fixed;
+            top: 18px;
+            left: 18px;
+            width: 44px;
+            height: 44px;
+            border-radius: 0;
+            border: 1px solid var(--surface-border, #2E3D5C);
+            background: var(--navy);
+            color: var(--gold);
+            font-size: 20px;
+            line-height: 1;
+            cursor: pointer;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+            z-index: 10001;
+        }
+        .edit-toggle.show,
+        .edit-toggle.active { opacity: 1; pointer-events: auto; }
+        .editing [contenteditable="true"] {
+            outline: 1px dashed var(--gold);
+            background: rgba(200, 168, 112, 0.08);
+        }
+
+        @media print {
+            .deck-controls, .edit-hotzone, .edit-toggle { display: none !important; }
+        }
+    </style>
+</head>
+<body>
+    <div class="edit-hotzone"></div>
+    <button class="edit-toggle" id="editToggle" title="编辑模式 (E)">✏️</button>
+
+    <div class="deck-viewport">
+        <main class="deck-stage" id="deckStage">
+
+            <!-- Slide 1: Title -->
+            <section class="slide surface-navy no-chrome title-slide active">
+                <div class="top-label label reveal">内部汇报 · 战略讨论</div>
+                <div class="title-hero">
+                    <div class="kicker reveal">INTERNAL STRATEGY BRIEF</div>
+                    <div class="gold-rule reveal"></div>
+                    <h1 class="display reveal editable">AI 赋能企业落地</h1>
+                    <p class="lead reveal editable"><em>从模型认知</em>到方案选择</p>
+                </div>
+                <div class="title-foot">
+                    <span class="caption">2026.06.18</span>
+                    <span class="caption">01 / 20</span>
+                </div>
+            </section>
+
+            <!-- Slide 2: Model scale -->
+            <section class="slide surface-cream">
+                <div class="chrome-bar"><span class="label">01 / 大语言模型</span><span class="label">02</span></div>
+                <div class="frame">
+                    <div class="kicker reveal">MODEL SCALE</div>
+                    <div class="gold-rule reveal"></div>
+                    <h2 class="h2 reveal">参数规模决定能力、速度与成本</h2>
+                    <p class="lead reveal" style="max-width: 1100px; margin-bottom: 32px;">参数规模越大，模型的通用能力、复杂指令遵循和多步推理越强；但算力需求、响应延迟与运行成本也指数级上升。</p>
+                    <div class="three-col" style="margin-top: auto;">
+                        <div class="stat-card reveal">
+                            <div class="stat-value">1T+</div>
+                            <div class="stat-label">旗舰规模</div>
+                            <p class="body">Qwen-Max · Kimi · DeepSeek-V4-Pro</p>
+                            <p class="caption" style="margin-top: 8px;">能力最强 · 成本最高 · 速度最慢</p>
+                        </div>
+                        <div class="stat-card reveal">
+                            <div class="stat-value">135B</div>
+                            <div class="stat-label">均衡规模</div>
+                            <p class="body">Qwen3-135B · DeepSeek-V4-Flash</p>
+                            <p class="caption" style="margin-top: 8px;">复杂任务可用 · 性价比更优</p>
+                        </div>
+                        <div class="stat-card reveal">
+                            <div class="stat-value">35B</div>
+                            <div class="stat-label">轻量规模</div>
+                            <p class="body">Qwen3-35B-A3B · Qwen3-27B</p>
+                            <p class="caption" style="margin-top: 8px;">响应快速 · 可本地/边缘部署</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="foot-bar"><span class="label">AI 赋能企业落地</span><span class="label">02 / 20</span></div>
+            </section>
+
+            <!-- Slide 3: Capability differences -->
+            <section class="slide surface-navy">
+                <div class="chrome-bar"><span class="label">01 / 大语言模型</span><span class="label">03</span></div>
+                <div class="frame">
+                    <div class="kicker reveal">CAPABILITY GAP</div>
+                    <div class="gold-rule reveal"></div>
+                    <h2 class="h2 reveal">能力差异的具体表现</h2>
+                    <div class="three-col" style="margin-top: 28px;">
+                        <div class="card reveal">
+                            <div class="stat-label">01</div>
+                            <h3>边缘通识的知识完整度</h3>
+                            <p class="body">大模型对冷门、跨领域知识的记忆与理解更完整；小模型更容易出现“知道但说不准”。</p>
+                        </div>
+                        <div class="card reveal">
+                            <div class="stat-label">02</div>
+                            <h3>复杂指令的遵循成功率</h3>
+                            <p class="body">多条件、多步骤、格式严格的任务，大模型的失败率显著更低。</p>
+                        </div>
+                        <div class="card reveal">
+                            <div class="stat-label">03</div>
+                            <h3>逻辑推理与多步规划</h3>
+                            <p class="body">Agent 场景下，模型需要反复调用工具、纠错、决策，规模直接决定可用性。</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="foot-bar"><span class="label">AI 赋能企业落地</span><span class="label">03 / 20</span></div>
+            </section>
+
+            <!-- Slide 4: Cost differences -->
+            <section class="slide surface-cream">
+                <div class="chrome-bar"><span class="label">01 / 大语言模型</span><span class="label">04</span></div>
+                <div class="frame">
+                    <div class="kicker reveal">COST STRUCTURE</div>
+                    <div class="gold-rule reveal"></div>
+                    <h2 class="h2 reveal">成本差异的两面</h2>
+                    <div class="compare" style="margin-top: 28px;">
+                        <div class="panel reveal">
+                            <h3>Token 单价</h3>
+                            <p class="lead" style="margin-top: 12px;">API 调用成本随模型规模显著提升。</p>
+                            <p class="body" style="margin-top: 16px;">在高频、长文本、多轮对话场景中，Token 费用会迅速成为主要运营支出。选型时必须把“调用量 × 单价”放进 ROI 计算。</p>
+                        </div>
+                        <div class="divider"></div>
+                        <div class="panel reveal">
+                            <h3>本地化部署成本</h3>
+                            <p class="lead" style="margin-top: 12px;">硬件与运维成本随模型规模指数级增长。</p>
+                            <p class="body" style="margin-top: 16px;">千亿级模型需要 GPU 集群和专业 MLOps 团队；几十亿级模型可下沉到单卡、工作站甚至边缘设备，维护难度完全不同。</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="foot-bar"><span class="label">AI 赋能企业落地</span><span class="label">04 / 20</span></div>
+            </section>
+
+            <!-- Slide 5: Requirement collection overview -->
+            <section class="slide surface-navy">
+                <div class="chrome-bar"><span class="label">02 / 需求收集</span><span class="label">05</span></div>
+                <div class="frame">
+                    <div class="kicker reveal">REQUIREMENT DIAGNOSIS</div>
+                    <div class="gold-rule reveal"></div>
+                    <h2 class="h2 reveal">业务需求收集的三个常见问题</h2>
+                    <div class="numbered-list" style="margin-top: 28px;">
+                        <div class="numbered-item reveal">
+                            <span class="num">01</span>
+                            <div>
+                                <h3>这是 AI 需求，还是自动化/信息化需求？</h3>
+                                <p class="body">很多“AI 能做”的事，用脚本、RPA 或数据库规则反而更便宜、更可控。</p>
+                            </div>
+                        </div>
+                        <div class="numbered-item reveal">
+                            <span class="num">02</span>
+                            <div>
+                                <h3>这是需要 AI 赋能，还是在对 AI 许愿？</h3>
+                                <p class="body">如果业务方自己都说不清楚“好结果”的标准，AI 也无法凭空产出。</p>
+                            </div>
+                        </div>
+                        <div class="numbered-item reveal">
+                            <span class="num">03</span>
+                            <div>
+                                <h3>需求是否触及岗位核心价值？</h3>
+                                <p class="body">员工本位容易让需求停留在“我的环节不可替代”，但真正的替代风险往往来自流程重构。</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="foot-bar"><span class="label">AI 赋能企业落地</span><span class="label">05 / 20</span></div>
+            </section>
+
+            <!-- Slide 6: AI vs automation -->
+            <section class="slide surface-cream">
+                <div class="chrome-bar"><span class="label">02 / 需求收集</span><span class="label">06</span></div>
+                <div class="frame">
+                    <div class="kicker reveal">BOUNDARY CHECK</div>
+                    <div class="gold-rule reveal"></div>
+                    <h2 class="h2 reveal">AI 需求，还是自动化/信息化需求？</h2>
+                    <p class="lead reveal" style="max-width: 1100px; margin-top: 8px;">判断标准：这件事是否因为“理解、生成、推理”而变得可行，而不仅仅是流程执行。</p>
+                    <div class="insight reveal" style="margin-top: 40px;">
+                        <p class="lead">有 AI 之后，过去自动化成本太高的事，现在业务部门或技术部门可以更低成本地自动化。但前提是：<em>先分清边界，再决定工具。</em></p>
+                    </div>
+                    <div class="three-col" style="margin-top: auto;">
+                        <div class="card reveal">
+                            <h3>自动化</h3>
+                            <p class="body">规则明确、输入输出确定、可重复执行的任务。</p>
+                        </div>
+                        <div class="card reveal">
+                            <h3>信息化</h3>
+                            <p class="body">把线下流程搬到系统里，核心是提高信息透明与流转效率。</p>
+                        </div>
+                        <div class="card reveal">
+                            <h3>AI 赋能</h3>
+                            <p class="body">需要理解语义、生成内容、推理决策，才能完成的任务。</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="foot-bar"><span class="label">AI 赋能企业落地</span><span class="label">06 / 20</span></div>
+            </section>
+
+            <!-- Slide 7: Wishful thinking -->
+            <section class="slide surface-navy">
+                <div class="chrome-bar"><span class="label">02 / 需求收集</span><span class="label">07</span></div>
+                <div class="frame" style="justify-content: center;">
+                    <div class="kicker reveal">REALITY CHECK</div>
+                    <div class="gold-rule reveal"></div>
+                    <h2 class="h2 reveal">AI 赋能，还是对 AI 许愿？</h2>
+                    <blockquote class="quote reveal">“AI 是每个人能力的镜子，<em>主人不会的事，AI 一定做不好。</em>”</blockquote>
+                    <p class="lead reveal" style="max-width: 920px; margin-top: 20px;">如果业务方自己都无法描述“好结果”长什么样、无法给出判断标准，AI 也无法凭空产出符合预期的结果。</p>
+                </div>
+                <div class="foot-bar"><span class="label">AI 赋能企业落地</span><span class="label">07 / 20</span></div>
+            </section>
+
+            <!-- Slide 8: Core value -->
+            <section class="slide surface-cream">
+                <div class="chrome-bar"><span class="label">02 / 需求收集</span><span class="label">08</span></div>
+                <div class="frame">
+                    <div class="kicker reveal">VALUE ANCHOR</div>
+                    <div class="gold-rule reveal"></div>
+                    <h2 class="h2 reveal">大部分需求不触及岗位核心价值</h2>
+                    <p class="lead reveal" style="max-width: 1100px; margin-top: 8px;">员工本位会让需求描述停留在“我的环节很重要”，但真正的替代风险往往来自流程重构，而不是单纯给每个人配一个 AI 工具。</p>
+                    <div class="insight reveal" style="margin-top: 50px;">
+                        <p class="lead">AI 落地规划需要从岗位价值出发：<em>哪些判断、决策、规则是机器无法替代的？</em>这些才是组织应该守住的阵地。</p>
+                    </div>
+                </div>
+                <div class="foot-bar"><span class="label">AI 赋能企业落地</span><span class="label">08 / 20</span></div>
+            </section>
+
+            <!-- Slide 9: Top-down view -->
+            <section class="slide surface-navy">
+                <div class="chrome-bar"><span class="label">03 / 顶层设计</span><span class="label">09</span></div>
+                <div class="frame">
+                    <div class="kicker reveal">TOP-DOWN ENABLEMENT</div>
+                    <div class="gold-rule reveal"></div>
+                    <h2 class="h2 reveal">因此，需要从上而下的视角</h2>
+                    <div class="three-col" style="margin-top: 32px;">
+                        <div class="cycle-step reveal">
+                            <div class="step-num">01</div>
+                            <h3>流程改造，而非工具堆叠</h3>
+                            <p class="body">真正的 AI 赋能是重新设计流程，不是给每个人配 AI 工具和 Token。</p>
+                        </div>
+                        <div class="cycle-step reveal">
+                            <div class="step-num">02</div>
+                            <h3>信息化成熟 + 习惯改变</h3>
+                            <p class="body">AI 效果取决于数据质量、系统连通性和员工工作方式的彻底转变。</p>
+                        </div>
+                        <div class="cycle-step reveal">
+                            <div class="step-num">03</div>
+                            <h3>企业文化 + 战略支持</h3>
+                            <p class="body">没有组织层面的容忍、授权与资源投入，AI 只能停留在试点。</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="foot-bar"><span class="label">AI 赋能企业落地</span><span class="label">09 / 20</span></div>
+            </section>
+
+            <!-- Slide 10: Privacy & security -->
+            <section class="slide surface-cream">
+                <div class="chrome-bar"><span class="label">04 / 安全边界</span><span class="label">10</span></div>
+                <div class="frame">
+                    <div class="kicker reveal">SECURITY ARCHITECTURE</div>
+                    <div class="gold-rule reveal"></div>
+                    <h2 class="h2 reveal">隐私和数据安全边界</h2>
+                    <p class="lead reveal" style="max-width: 1100px; margin-top: 8px; margin-bottom: 28px;">先对企业信息进行分类分级，再决定哪些数据可以接触哪种模型与部署形态。</p>
+                    <div class="pyramid">
+                        <div class="pyramid-band reveal"><span class="num">1</span>公开 MaaS / API 和 SaaS 产品</div>
+                        <div class="pyramid-band reveal"><span class="num">2</span>企业隐私协议保护的 MaaS 和 SaaS</div>
+                        <div class="pyramid-band reveal"><span class="num">3</span>云计算资源部署的模型</div>
+                        <div class="pyramid-band reveal"><span class="num">4</span>本地计算资源部署的模型</div>
+                    </div>
+                </div>
+                <div class="foot-bar"><span class="label">AI 赋能企业落地</span><span class="label">10 / 20</span></div>
+            </section>
+
+            <!-- Slide 11: Scenario classification -->
+            <section class="slide surface-navy">
+                <div class="chrome-bar"><span class="label">05 / 场景分类</span><span class="label">11</span></div>
+                <div class="frame">
+                    <div class="kicker reveal">SCENARIO MATRIX</div>
+                    <div class="gold-rule reveal"></div>
+                    <h2 class="h2 reveal">更精细的场景分类</h2>
+                    <div class="four-grid" style="margin-top: 28px;">
+                        <div class="card reveal">
+                            <h3>内部敏感数据 → LLM</h3>
+                            <p class="body">直接业务数据处理、探索、分析和统计。安全要求最高。</p>
+                        </div>
+                        <div class="card reveal">
+                            <h3>内部非敏感数据 → LLM</h3>
+                            <p class="body">制度编写、翻译、知识库等通用文档与信息处理。</p>
+                        </div>
+                        <div class="card reveal">
+                            <h3>内部软件/脚本 → LLM</h3>
+                            <p class="body">研发团队、脚本团队编写和研发工作环境，但不接触真实生产数据。</p>
+                        </div>
+                        <div class="card reveal">
+                            <h3>外部信息 → LLM</h3>
+                            <p class="body">调研、收集、监控，结果单向发往企业内，不暴露内部数据。</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="foot-bar"><span class="label">AI 赋能企业落地</span><span class="label">11 / 20</span></div>
+            </section>
+
+            <!-- Slide 12: Solution mapping -->
+            <section class="slide surface-cream">
+                <div class="chrome-bar"><span class="label">06 / 方案选择</span><span class="label">12</span></div>
+                <div class="frame">
+                    <div class="kicker reveal">SOLUTION MAP</div>
+                    <div class="gold-rule reveal"></div>
+                    <h2 class="h2 reveal">可能的方案选择</h2>
+                    <table class="ledger">
+                        <thead>
+                            <tr><th>场景</th><th>推荐方案</th><th>典型形态</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr class="reveal"><td>内部敏感数据</td><td>本地部署模型</td><td>私有化大模型 / 一体机</td></tr>
+                            <tr class="reveal"><td>非敏感数据通用赋能</td><td>企业版本 SaaS 平台</td><td>企业版 Kimi / 钉钉 / 飞书 AI</td></tr>
+                            <tr class="reveal"><td>AI 赋能研发</td><td>企业版本 Coding 方案</td><td>Trae / Lingma / Kimi Code 企业版</td></tr>
+                            <tr class="reveal"><td>外部信息收集</td><td>外部或企业版本方案</td><td>Deep Research / 国外 SaaS</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="foot-bar"><span class="label">AI 赋能企业落地</span><span class="label">12 / 20</span></div>
+            </section>
+
+            <!-- Slide 13: General Agent -->
+            <section class="slide surface-navy">
+                <div class="chrome-bar"><span class="label">07 / 方案举例</span><span class="label">13</span></div>
+                <div class="frame">
+                    <div class="kicker reveal">GENERAL AGENT</div>
+                    <div class="gold-rule reveal"></div>
+                    <h2 class="h2 reveal">方案举例：通用场景 Agent</h2>
+                    <div class="two-col" style="margin-top: 28px;">
+                        <ul class="bullet-list reveal">
+                            <li><strong>翻译：</strong>跨语言文档、会议纪要、邮件与合同条款。</li>
+                            <li><strong>知识库：</strong>基于企业内部文档的问答、检索与摘要。</li>
+                            <li><strong>Web 搜索：</strong>实时信息查询、竞品监控与资料整理。</li>
+                        </ul>
+                        <ul class="bullet-list reveal">
+                            <li><strong>制度编写：</strong>起草、修订、对齐多版本规章与流程文件。</li>
+                            <li><strong>会议和音频纪要：</strong>录音转写、要点提取、待办生成。</li>
+                        </ul>
+                    </div>
+                    <div class="insight reveal" style="margin-top: auto;">
+                        <p class="lead">通用 Agent 适合<em>非敏感数据</em>与<em>高频重复</em>场景，优先选择企业版 SaaS 或本地部署。</p>
+                    </div>
+                </div>
+                <div class="foot-bar"><span class="label">AI 赋能企业落地</span><span class="label">13 / 20</span></div>
+            </section>
+
+            <!-- Slide 14: Deep Research -->
+            <section class="slide surface-cream">
+                <div class="chrome-bar"><span class="label">07 / 方案举例</span><span class="label">14</span></div>
+                <div class="frame">
+                    <div class="kicker reveal">DEEP RESEARCH</div>
+                    <div class="gold-rule reveal"></div>
+                    <h2 class="h2 reveal">方案举例：Deep Research</h2>
+                    <div class="three-col" style="margin-top: 28px;">
+                        <div class="card reveal">
+                            <h3>外部信息收集与报告</h3>
+                            <p class="body">国内 Kimi、Qwen 等工具已能完成高质量信息汇总与结构化报告。</p>
+                        </div>
+                        <div class="card reveal">
+                            <h3>定时发送与监控</h3>
+                            <p class="body">Trae SOLO、Kimi Claw、Grok、ChatGPT 等可设置自动任务与推送。</p>
+                        </div>
+                        <div class="card reveal">
+                            <h3>专业数据源</h3>
+                            <p class="body">金融、行业、科研等专业领域数据，可接入 Kimi 等平台的垂直能力。</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="foot-bar"><span class="label">AI 赋能企业落地</span><span class="label">14 / 20</span></div>
+            </section>
+
+            <!-- Slide 15: Technical assistance & R&D -->
+            <section class="slide surface-navy">
+                <div class="chrome-bar"><span class="label">07 / 方案举例</span><span class="label">15</span></div>
+                <div class="frame">
+                    <div class="kicker reveal">TECHNICAL &amp; R&amp;D</div>
+                    <div class="gold-rule reveal"></div>
+                    <h2 class="h2 reveal">方案举例：辅助技术 &amp; 研发团队</h2>
+                    <div class="compare" style="margin-top: 28px;">
+                        <div class="panel reveal">
+                            <h3>辅助技术场景</h3>
+                            <ul class="bullet-list" style="margin-top: 18px;">
+                                <li><strong>Excel Macro 开发：</strong>用自然语言生成并调试 VBA/Python 脚本。</li>
+                                <li><strong>SQL 辅助编写：</strong>基于表结构生成、优化和解释查询。</li>
+                            </ul>
+                        </div>
+                        <div class="divider"></div>
+                        <div class="panel reveal">
+                            <h3>研发团队方案</h3>
+                            <ul class="bullet-list" style="margin-top: 18px;">
+                                <li><strong>字节 Trae：</strong>完整隐私功能，适合高要求企业。</li>
+                                <li><strong>阿里 Lingma：</strong>完整隐私功能，阿里云生态集成。</li>
+                                <li><strong>Kimi Code：</strong>隐私协议保障，但隐私功能较弱。</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <div class="foot-bar"><span class="label">AI 赋能企业落地</span><span class="label">15 / 20</span></div>
+            </section>
+
+            <!-- Slide 16: Business flow transformation -->
+            <section class="slide surface-cream">
+                <div class="chrome-bar"><span class="label">07 / 方案举例</span><span class="label">16</span></div>
+                <div class="frame">
+                    <div class="kicker reveal">PROCESS REENGINEERING</div>
+                    <div class="gold-rule reveal"></div>
+                    <h2 class="h2 reveal">方案举例：业务流改造</h2>
+                    <p class="lead reveal" style="max-width: 1100px; margin-top: 8px; margin-bottom: 28px;">把 AI 嵌入端到端工作流，而不是作为孤立工具。</p>
+                    <div class="three-col">
+                        <div class="card reveal">
+                            <h3>研发工作流</h3>
+                            <p class="body">需求 → 设计 → 编码 → 测试 → 发布的 AI 辅助闭环。</p>
+                        </div>
+                        <div class="card reveal">
+                            <h3>数据分析探索工作流</h3>
+                            <p class="body">Data Agent 自动完成取数、清洗、分析、可视化与报告。</p>
+                        </div>
+                        <div class="card reveal">
+                            <h3>核心原则</h3>
+                            <p class="body"><em>严禁 AI 产出物直接给人消费。</em> AI 的产出应以 AI 消费为最终目标，人退出到决策、判断、规则和最终评审的位置。</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="foot-bar"><span class="label">AI 赋能企业落地</span><span class="label">16 / 20</span></div>
+            </section>
+
+            <!-- Slide 17: Planning & Strategy chapter -->
+            <section class="slide surface-navy no-chrome chapter-slide">
+                <div class="title-hero">
+                    <div class="kicker reveal">08 / 规划与战略</div>
+                    <div class="gold-rule reveal"></div>
+                    <h1 class="h1 reveal editable">规划与战略</h1>
+                    <p class="lead reveal editable">把 AI 投资从“试点兴奋”转化为可计算、可排序、可落地的长期工程。</p>
+                </div>
+                <div class="title-foot">
+                    <span class="caption">2026.06.18</span>
+                    <span class="caption">17 / 20</span>
+                </div>
+            </section>
+
+            <!-- Slide 18: Cost & benefit calculation -->
+            <section class="slide surface-cream">
+                <div class="chrome-bar"><span class="label">08 / 规划与战略</span><span class="label">18</span></div>
+                <div class="frame">
+                    <div class="kicker reveal">COST &amp; BENEFIT</div>
+                    <div class="gold-rule reveal"></div>
+                    <h2 class="h2 reveal">成本和收益计算</h2>
+                    <p class="lead reveal" style="max-width: 1100px; margin-top: 8px; margin-bottom: 36px;">AI 项目的收益要分两条线估算：一条算“省下来的人效”，一条算“创造出来的新价值”。</p>
+                    <div class="compare" style="margin-top: 0;">
+                        <div class="panel reveal">
+                            <h3>效率：收益的上限是人效的成本</h3>
+                            <p class="body" style="margin-top: 16px;">可量化的部分通常是“单位工作所需时间 × 人工单价 × 频次”。</p>
+                            <p class="body" style="margin-top: 12px;">适合用来评估替代重复劳动、加速文档处理、缩短响应周期等场景。收益天花板清晰，但容易内卷。</p>
+                        </div>
+                        <div class="divider"></div>
+                        <div class="panel reveal">
+                            <h3>创造：收益的上限是创新和改造</h3>
+                            <p class="body" style="margin-top: 16px;">难以精确量化，但可能带来指数级回报。</p>
+                            <p class="body" style="margin-top: 12px;">例如新产品形态、新商业模式、决策质量提升、客户体验重构。这类收益需要战略耐心，也更依赖组织变革。</p>
+                        </div>
+                    </div>
+                    <div class="insight reveal" style="margin-top: auto;">
+                        <p class="lead">建议：<em>用效率收益覆盖成本、验证可行性；用创造收益定义战略高度。</em></p>
+                    </div>
+                </div>
+                <div class="foot-bar"><span class="label">AI 赋能企业落地</span><span class="label">18 / 20</span></div>
+            </section>
+
+            <!-- Slide 19: Informatization priorities -->
+            <section class="slide surface-navy">
+                <div class="chrome-bar"><span class="label">08 / 规划与战略</span><span class="label">19</span></div>
+                <div class="frame">
+                    <div class="kicker reveal">INFORMATIZATION PRIORITY</div>
+                    <div class="gold-rule reveal"></div>
+                    <h2 class="h2 reveal">信息化的优先级</h2>
+                    <p class="lead reveal" style="max-width: 1100px; margin-top: 8px; margin-bottom: 28px;">AI 的上限被信息化水平锁死。优先投入那些数据质量差、人工流转多、决策依赖重的环节。</p>
+                    <div class="four-grid">
+                        <div class="card reveal">
+                            <h3>业务和财务</h3>
+                            <p class="body">交易、核算、对账、合同等核心业务流程的系统化，是后续 AI 自动化的前提。</p>
+                        </div>
+                        <div class="card reveal">
+                            <h3>展业人员效率</h3>
+                            <p class="body">销售、客服、运营一线的工具化与移动化，直接影响收入侧人效。</p>
+                        </div>
+                        <div class="card reveal">
+                            <h3>业务决策依赖的数据准确性</h3>
+                            <p class="body">运营数据、客户数据、产品数据的信息化与治理质量，决定 AI 分析是否可信。</p>
+                        </div>
+                        <div class="card reveal">
+                            <h3>中后台部门的效率</h3>
+                            <p class="body">人力、财务、法务、行政等共享职能的流程在线化，释放组织冗余成本。</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="foot-bar"><span class="label">AI 赋能企业落地</span><span class="label">19 / 20</span></div>
+            </section>
+
+            <!-- Slide 20: Closing -->
+            <section class="slide surface-navy no-chrome closing-slide">
+                <div class="title-hero">
+                    <div class="kicker reveal">CLOSING</div>
+                    <div class="gold-rule reveal"></div>
+                    <h1 class="h1 reveal editable">从“配工具”<br>到“改流程”</h1>
+                    <p class="lead reveal editable">AI 赋能的终点，是让人类回到决策与判断的位置。</p>
+                </div>
+                <div class="title-foot">
+                    <span class="caption">2026.06.18</span>
+                    <span class="caption">20 / 20</span>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <div class="deck-controls">
+        <button id="prevBtn">◀</button>
+        <span id="pageIndicator">01 / 20</span>
+        <button id="nextBtn">▶</button>
+    </div>
+
+    <script>
+        /* ===========================================
+           SLIDE CONTROLLER
+           =========================================== */
+        class SlidePresentation {
+            constructor() {
+                this.slides = document.querySelectorAll('.slide');
+                this.currentSlide = 0;
+                this.stage = document.getElementById('deckStage');
+                this.pageIndicator = document.getElementById('pageIndicator');
+                this.setupStageScale();
+                this.setupKeyboardNav();
+                this.setupTouchNav();
+                this.setupControls();
+                this.showSlide(0);
+            }
+
+            setupStageScale() {
+                const scale = () => {
+                    const factor = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+                    const x = (window.innerWidth - 1920 * factor) / 2;
+                    const y = (window.innerHeight - 1080 * factor) / 2;
+                    this.stage.style.transform = `translate(${x}px, ${y}px) scale(${factor})`;
+                };
+                scale();
+                window.addEventListener('resize', scale);
+            }
+
+            setupKeyboardNav() {
+                document.addEventListener('keydown', (e) => {
+                    if (e.target.isContentEditable) return;
+                    if (['ArrowRight', 'ArrowDown', ' ', 'PageDown'].includes(e.key)) {
+                        e.preventDefault();
+                        this.next();
+                    } else if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(e.key)) {
+                        e.preventDefault();
+                        this.prev();
+                    } else if (e.key === 'Home') {
+                        e.preventDefault();
+                        this.showSlide(0);
+                    } else if (e.key === 'End') {
+                        e.preventDefault();
+                        this.showSlide(this.slides.length - 1);
+                    }
+                });
+            }
+
+            setupTouchNav() {
+                let startX = 0;
+                let startY = 0;
+                document.addEventListener('touchstart', (e) => {
+                    startX = e.touches[0].clientX;
+                    startY = e.touches[0].clientY;
+                }, { passive: true });
+                document.addEventListener('touchend', (e) => {
+                    const dx = e.changedTouches[0].clientX - startX;
+                    const dy = e.changedTouches[0].clientY - startY;
+                    if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 50) {
+                        dx < 0 ? this.next() : this.prev();
+                    }
+                }, { passive: true });
+            }
+
+            setupControls() {
+                document.getElementById('prevBtn').addEventListener('click', () => this.prev());
+                document.getElementById('nextBtn').addEventListener('click', () => this.next());
+            }
+
+            next() { this.showSlide(this.currentSlide + 1); }
+            prev() { this.showSlide(this.currentSlide - 1); }
+
+            showSlide(index) {
+                this.currentSlide = Math.max(0, Math.min(index, this.slides.length - 1));
+                this.slides.forEach((slide, i) => {
+                    slide.classList.toggle('active', i === this.currentSlide);
+                    slide.classList.toggle('visible', i === this.currentSlide);
+                });
+                const total = this.slides.length;
+                this.pageIndicator.textContent = `${String(this.currentSlide + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}`;
+            }
+        }
+
+        const presentation = new SlidePresentation();
+
+        /* ===========================================
+           INLINE EDITING
+           =========================================== */
+        class InlineEditor {
+            constructor() {
+                this.isActive = false;
+                this.editableSelector = '.editable';
+                this.storageKey = 'ai-enterprise-strategy-edits';
+                this.toggleBtn = document.getElementById('editToggle');
+                this.hotzone = document.querySelector('.edit-hotzone');
+                this.hideTimeout = null;
+                this.init();
+            }
+
+            init() {
+                // Restore saved text
+                this.restore();
+
+                // Toggle on button click
+                this.toggleBtn.addEventListener('click', () => this.toggleEditMode());
+
+                // Hotzone hover with grace period
+                this.hotzone.addEventListener('mouseenter', () => this.showToggle());
+                this.hotzone.addEventListener('mouseleave', () => this.scheduleHide());
+                this.toggleBtn.addEventListener('mouseenter', () => this.clearHide());
+                this.toggleBtn.addEventListener('mouseleave', () => this.scheduleHide());
+                this.hotzone.addEventListener('click', () => this.toggleEditMode());
+
+                // Keyboard shortcut
+                document.addEventListener('keydown', (e) => {
+                    if ((e.key === 'e' || e.key === 'E') && !e.target.isContentEditable) {
+                        e.preventDefault();
+                        this.toggleEditMode();
+                    }
+                });
+
+                // Auto-save on input/blur
+                document.querySelectorAll(this.editableSelector).forEach((el, idx) => {
+                    el.addEventListener('input', () => this.save());
+                    el.addEventListener('blur', () => this.save());
+                });
+            }
+
+            showToggle() {
+                clearTimeout(this.hideTimeout);
+                this.toggleBtn.classList.add('show');
+            }
+
+            clearHide() { clearTimeout(this.hideTimeout); }
+
+            scheduleHide() {
+                this.hideTimeout = setTimeout(() => {
+                    if (!this.isActive) this.toggleBtn.classList.remove('show');
+                }, 400);
+            }
+
+            toggleEditMode() {
+                this.isActive = !this.isActive;
+                document.body.classList.toggle('editing', this.isActive);
+                this.toggleBtn.classList.toggle('active', this.isActive);
+                this.toggleBtn.textContent = this.isActive ? '✓' : '✏️';
+                document.querySelectorAll(this.editableSelector).forEach(el => {
+                    el.contentEditable = this.isActive;
+                });
+                if (!this.isActive) this.save();
+            }
+
+            save() {
+                const data = {};
+                document.querySelectorAll(this.editableSelector).forEach((el, idx) => {
+                    data[idx] = el.innerHTML;
+                });
+                try { localStorage.setItem(this.storageKey, JSON.stringify(data)); } catch (e) {}
+            }
+
+            restore() {
+                try {
+                    const raw = localStorage.getItem(this.storageKey);
+                    if (!raw) return;
+                    const data = JSON.parse(raw);
+                    document.querySelectorAll(this.editableSelector).forEach((el, idx) => {
+                        if (data[idx] !== undefined) el.innerHTML = data[idx];
+                    });
+                } catch (e) {}
+            }
+        }
+
+        new InlineEditor();
+    </script>
+</body>
+</html>

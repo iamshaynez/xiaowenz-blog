@@ -40,3 +40,6 @@
 # Recipes (2026-11 new URL family, episodes-style slashless canonicals)
 /recipes /recipes/ 200
 /recipes/:slug /recipes/:slug/ 200
+
+# Slides index page (standalone page in content/pages/slides.md; static decks in /slides/*)
+/slides /slides/ 200

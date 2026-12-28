@@ -3,6 +3,7 @@
      Neighbours come from the whole top-level section, NOT .PrevInSection/.NextInSection:
      those only see the page's own directory, so posts filed under blog/YYYY/ would lose
      their cross-year neighbours. */}}
+{{ if not .Params.hide_nav }}
 {{ $siblings := where site.RegularPages "Section" .Section }}
 {{ $older := $siblings.Prev . }}
 {{ $newer := $siblings.Next . }}
@@ -23,4 +24,5 @@
     </a>
   {{ end }}
 </nav>
+{{ end }}
 {{ end }}

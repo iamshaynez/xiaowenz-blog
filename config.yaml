@@ -106,13 +106,17 @@ menu:
       url: "/recipes/"
       weight: 7
       params: { nav: more }
+    - name: "分享与课件"
+      url: "/slides/"
+      weight: 8
+      params: { nav: more }
     - name: "服务器推荐"
       url: "/server-recommend/"
-      weight: 8
+      weight: 9
       params: { nav: more }
     - name: "搜索"
       url: "/search/"
-      weight: 9
+      weight: 10
       params: { nav: more }
 
 params:
