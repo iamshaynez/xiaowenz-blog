@@ -1,0 +1,2336 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-pagefind-ignore="all">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" href="data:,">
+<title>斯斯私董内训版 · 小团队也能弯道超车</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,700&family=Source+Serif+4:ital,opsz,wght@0,8..60,300;0,8..60,400;0,8..60,500;0,8..60,600;1,8..60,400&family=IBM+Plex+Mono:wght@300;400;500;600&family=Noto+Serif+SC:wght@300;400;500;600;700;900&family=Noto+Sans+SC:wght@300;400;500;700;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=IBM+Plex+Mono:wght@400&family=Noto+Serif+SC:wght@600;700&family=Noto+Sans+SC:wght@400;600&display=swap" rel="stylesheet"></noscript>
+<style>
+  :root{
+    /* ============ 主题色(🌊 靛蓝瓷 Indigo Porcelain) ============ */
+    --ink:#0a1f3d;
+    --ink-rgb:10,31,61;
+    --paper:#f1f3f5;
+    --paper-rgb:241,243,245;
+    --paper-tint:#e4e8ec;
+    --ink-tint:#152a4a;
+
+    /* ============ 字体(跨主题固定，含离线本机回退) ============ */
+    --mono:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
+    --serif-en:"Playfair Display","Source Serif 4",Georgia,"Songti SC",serif;
+    --serif-body-en:"Source Serif 4","Songti SC",Georgia,serif;
+    --serif-zh:"Noto Serif SC","Songti SC","STSong",source-han-serif-sc,serif;
+    --sans-zh:"Noto Sans SC","PingFang SC","Hiragino Sans GB","Microsoft YaHei",source-han-sans-sc,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:100%;height:100%;overflow:hidden;background:var(--ink);color:var(--paper);font-family:var(--sans-zh);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+
+  /* ============ WebGL 双背景 ============ */
+  canvas.bg{position:fixed;inset:0;width:1600px;height:900px;z-index:0;display:block;transition:opacity 1.2s ease}
+  canvas#bg-light{opacity:0}
+  canvas#bg-dark{opacity:1}
+  body.light-bg canvas#bg-light{opacity:1}
+  body.light-bg canvas#bg-dark{opacity:0}
+  body.low-power canvas.bg{display:none!important}
+
+  /* ============ Deck 容器 + 翻页 ============ */
+  /* width: NSLIDES * 1600px，会在 JS 里动态矫正 */
+  #deck{position:fixed;inset:0;width:160000px;height:900px;display:flex;flex-wrap:nowrap;transition:transform .9s cubic-bezier(.77,0,.175,1);z-index:10;will-change:transform}
+  .slide{width:1600px;height:900px;flex:0 0 1600px;position:relative;padding:54px 96px 90px 96px;display:flex;flex-direction:column;overflow:hidden}
+  .slide.light{color:var(--ink);background:var(--paper)}
+  .slide.dark{color:var(--paper);background:var(--ink)}
+
+  /* 默认页：遮罩较厚，保证文字可读 */
+  .slide::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;transition:background .7s ease}
+  .slide.light::before{background:rgba(var(--paper-rgb),.78);backdrop-filter:blur(3px)}
+  .slide.dark::before{background:rgba(var(--ink-rgb),.78);backdrop-filter:blur(3px)}
+  /* Hero 页：遮罩大幅降低，让 WebGL 背景明显透出 */
+  .slide.hero.light::before{background:rgba(var(--paper-rgb),.16);backdrop-filter:none}
+  .slide.hero.dark::before{background:rgba(var(--ink-rgb),.12);backdrop-filter:none}
+  /* Hero 页顶底微弱渐隐，保证 chrome/foot 区域可读 */
+  .slide.hero::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none}
+  .slide.hero.light::after{background:linear-gradient(180deg,rgba(var(--paper-rgb),.28) 0%,rgba(var(--paper-rgb),0) 14%,rgba(var(--paper-rgb),0) 86%,rgba(var(--paper-rgb),.28) 100%)}
+  .slide.hero.dark::after{background:linear-gradient(180deg,rgba(var(--ink-rgb),.32) 0%,rgba(var(--ink-rgb),0) 14%,rgba(var(--ink-rgb),0) 86%,rgba(var(--ink-rgb),.32) 100%)}
+
+  /* ============ Magazine chrome：顶部 meta + 底部 foot ============ */
+  .chrome{display:flex;justify-content:space-between;align-items:flex-start;font-family:var(--mono);font-size:12px;letter-spacing:.18em;text-transform:uppercase;opacity:.7}
+  .chrome .left,.chrome .right{display:flex;gap:2.4em;align-items:center}
+  .chrome .sep{width:40px;height:1px;background:currentColor;opacity:.4}
+  .foot{margin-top:auto;display:flex;justify-content:space-between;align-items:flex-end;font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;opacity:.55}
+  .foot .title{font-family:var(--serif-zh);font-weight:400;letter-spacing:.05em;text-transform:none;opacity:.75;font-size:13px}
+
+  .tag{display:inline-block;font-family:var(--mono);font-size:11px;letter-spacing:.24em;text-transform:uppercase;padding:6px 14px;border:1px solid currentColor;opacity:.85}
+  .rule{width:100%;height:1px;background:currentColor;opacity:.25;margin:27px 0}
+  .rule.v{width:1px;height:100%;margin:0}
+
+  /* ============ 字体规则 ============
+     · 衬线（Noto Serif SC / Playfair）：大标题、重点金句、数字
+     · 非衬线（Noto Sans SC）：正文描述、body、补充说明
+     · 等宽（IBM Plex Mono）：kicker、meta 小标签、foot 右侧
+  */
+  .kicker{font-family:var(--mono);font-size:12px;letter-spacing:.3em;text-transform:uppercase;opacity:.6;margin-bottom:23.4px}
+  .display{font-family:var(--serif-en);font-weight:700;font-size:176px;line-height:.92;letter-spacing:-.025em}
+  .display-zh{font-family:var(--serif-zh);font-weight:700;font-size:124.8px;line-height:1.04;letter-spacing:-.005em}
+  .h1-zh{font-family:var(--serif-zh);font-weight:700;font-size:73.6px;line-height:1.12;letter-spacing:-.005em}
+  .h2-zh{font-family:var(--serif-zh);font-weight:600;font-size:51.2px;line-height:1.2;letter-spacing:0}
+  .h3-zh{font-family:var(--serif-zh);font-weight:500;font-size:30.4px;line-height:1.35}
+  .body-zh{font-family:var(--sans-zh);font-weight:400;font-size:19.52px;line-height:1.75;opacity:.82;letter-spacing:.01em}
+  .body-serif{font-family:var(--serif-zh);font-weight:400;font-size:20.8px;line-height:1.65;opacity:.88}
+  .lead{font-family:var(--serif-zh);font-weight:400;font-size:30.4px;line-height:1.4;opacity:.85}
+  .meta{font-family:var(--mono);font-size:max(11px,14.08px);letter-spacing:.16em;text-transform:uppercase;opacity:.6}
+  .big-num{font-family:var(--serif-en);font-weight:800;font-size:160px;line-height:.85;letter-spacing:-.03em;font-feature-settings:"tnum"}
+  .mid-num{font-family:var(--serif-en);font-weight:700;font-size:88px;line-height:.88;letter-spacing:-.02em;font-feature-settings:"tnum"}
+  .ghost{font-family:var(--serif-en);font-weight:900;font-size:544px;line-height:.8;opacity:.06;letter-spacing:-.04em;position:absolute;font-feature-settings:"tnum"}
+  em{font-style:italic;font-family:var(--serif-en)}
+  .en{font-family:var(--serif-en);font-style:italic;font-weight:500}
+
+  /* ============ 布局工具 ============ */
+  .col{display:flex;flex-direction:column;gap:21.6px}
+  .row{display:flex;align-items:center;gap:48px}
+  .grid-6{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr);gap:64px 96px;flex:1;align-content:center;padding:18px 0}
+  .grid-9{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:27px 64px;flex:1;align-content:center}
+  .grid-4{display:grid;grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(2,1fr);gap:36px 96px;flex:1;align-content:center}
+  .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:64px;flex:1;align-content:center}
+  .split{display:grid;grid-template-columns:1fr 1fr;gap:64px;flex:1;align-items:center}
+  .split-55{display:grid;grid-template-columns:55fr 45fr;gap:80px;flex:1;align-items:stretch}
+  .fill{flex:1}
+  .center{align-items:center;justify-content:center;text-align:center}
+  .bottom-left{position:absolute;left:96px;bottom:81px;max-width:800px}
+  .bottom-right{position:absolute;right:96px;bottom:81px;max-width:800px;text-align:right}
+  .top-right{position:absolute;right:96px;top:54px;text-align:right}
+
+  /* ============ Stat（数字矩阵） ============ */
+  .stat{display:flex;flex-direction:column;gap:9px;align-items:flex-start}
+  .stat .n{font-family:var(--serif-en);font-weight:800;font-size:128px;line-height:.88;letter-spacing:-.03em;font-feature-settings:"tnum"}
+  .stat .l{font-family:var(--sans-zh);font-size:16.8px;opacity:.7;margin-top:9px;font-weight:400;line-height:1.5}
+  .stat .m{font-family:var(--mono);font-size:10px;letter-spacing:.22em;text-transform:uppercase;opacity:.5;margin-bottom:1.8px}
+
+  /* ============ Callout（引用框） ============ */
+  .callout{padding:27px 38.4px;border-left:3px solid currentColor;position:relative;font-family:var(--serif-zh);font-size:19.2px;line-height:1.55;opacity:.92}
+  .slide.light .callout{background:rgba(var(--ink-rgb),.05)}
+  .slide.dark .callout{background:rgba(var(--paper-rgb),.06)}
+  .callout .cite{display:block;margin-top:14.4px;font-family:var(--mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase;opacity:.6}
+  .callout .q-big{font-family:var(--serif-zh);font-weight:600;font-size:25.6px;line-height:1.42}
+
+  /* ============ Platform（平台卡） ============ */
+  .plat{display:flex;flex-direction:column;justify-content:flex-end;padding:18px 0;border-top:1px solid currentColor;border-color:rgba(127,127,127,.35)}
+  .plat .name{font-family:var(--serif-zh);font-weight:700;font-size:28.8px;margin-bottom:5.4px}
+  .plat .nb{font-family:var(--serif-en);font-weight:700;font-size:51.2px;letter-spacing:-.02em;line-height:1;font-feature-settings:"tnum"}
+  .plat .sub{font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;opacity:.55;margin-top:5.4px}
+  .plat .fill{font-family:var(--sans-zh);font-weight:300;font-size:38.4px;opacity:.28;letter-spacing:-.01em;line-height:1}
+
+  /* ============ Rowline（表格行） ============ */
+  .rowline{display:grid;grid-template-columns:1fr 2fr 1fr;gap:32px;padding:19.8px 0;border-top:1px solid currentColor;align-items:center;border-color:rgba(127,127,127,.25)}
+  .rowline:last-child{border-bottom:1px solid currentColor;border-color:rgba(127,127,127,.25)}
+  .rowline .k{font-family:var(--serif-zh);font-weight:700;font-size:27.2px}
+  .rowline .v{font-family:var(--sans-zh);font-weight:400;font-size:19.2px;opacity:.85;line-height:1.55}
+  .rowline .m{font-family:var(--mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase;opacity:.6;justify-self:end}
+
+  /* ============ Pillar（支柱卡片） ============ */
+  .pillar{display:flex;flex-direction:column;gap:16.2px}
+  .pillar .ic{font-family:var(--serif-en);font-style:italic;font-size:41.6px;opacity:.45;font-weight:400}
+  .pillar .ic svg{width:44.8px;height:44.8px;stroke-width:1.2;opacity:.7}
+  .pillar .t{font-family:var(--serif-zh);font-weight:700;font-size:38.4px;line-height:1.1}
+  .pillar .d{font-family:var(--sans-zh);font-weight:400;font-size:17.6px;opacity:.76;line-height:1.6}
+
+  /* ============ Signature / Highlight ============ */
+  .sign{font-family:var(--serif-en);font-style:italic;font-weight:500;font-size:32px;opacity:.7}
+  .hi{position:relative;display:inline}
+  .slide.dark .hi::after{content:"";position:absolute;left:-.1em;right:-.1em;bottom:-.05em;height:.28em;background:rgba(var(--paper-rgb),.15);z-index:-1}
+  .slide.light .hi::after{content:"";position:absolute;left:-.1em;right:-.1em;bottom:-.05em;height:.28em;background:rgba(var(--ink-rgb),.08);z-index:-1}
+
+  /* ============ Icons（Lucide via CDN） ============ */
+  .ico{width:1em;height:1em;display:inline-block;vertical-align:-.12em;stroke:currentColor;fill:none;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+  .ico-lg,.ico-md,.ico-sm{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+  .ico-lg{width:41.6px;height:41.6px;stroke-width:1.2;display:inline-block}
+  .ico-md{width:28.8px;height:28.8px;stroke-width:1.3;display:inline-block;vertical-align:-.4em}
+  .ico-sm{width:17.6px;height:17.6px;stroke-width:1.4;display:inline-block;vertical-align:-.15em;opacity:.7}
+
+  /* ============ 图片占位（虚线框，提示设计师位置） ============ */
+  .img-slot{border:1.5px dashed rgba(127,127,127,.4);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:9px;padding:18px 32px;font-family:var(--mono);font-size:10px;letter-spacing:.28em;text-transform:uppercase;opacity:.55;position:relative;aspect-ratio:16/9;width:100%;max-height:504px;margin-inline:auto;box-sizing:border-box}
+  .img-slot::before{content:"";position:absolute;inset:8px;border:1px solid currentColor;opacity:.2}
+  .img-slot .plus{font-size:32px;font-weight:300;opacity:.5;letter-spacing:0}
+  .img-slot .label{position:relative;z-index:2;text-align:center}
+  .img-slot.r-4x3{aspect-ratio:4/3}
+  .img-slot.r-3x2{aspect-ratio:3/2}
+  .img-slot.r-1x1{aspect-ratio:1/1}
+
+  /* ============ 图片实填框（关键：固定高度 + 只裁底部） ============
+     重要约束：高度用内联 height:Nvh 精确控制，不要用 aspect-ratio（会撑破布局）
+     object-position:top center 保证严禁裁剪顶部和左右，只裁剪底部
+  */
+  .frame-img{overflow:hidden;position:relative;background:rgba(0,0,0,.04);box-sizing:border-box;width:100%;border-radius:4px}
+  .slide.dark .frame-img{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.12)}
+  .frame-img > img{width:100%;height:100%;object-fit:cover;object-position:top center;display:block}
+  .frame-img.fit-contain > img{object-fit:contain;object-position:center center}
+  .frame-img.r-16x9{aspect-ratio:16/9;max-height:576px}
+  .frame-img.r-16x10{aspect-ratio:16/10;max-height:504px}
+  .frame-img.r-4x3{aspect-ratio:4/3;max-height:504px}
+  .frame-img.r-3x2{aspect-ratio:3/2;max-height:414px}
+  .frame-img.r-3x4{aspect-ratio:3/4;max-height:540px}
+  .frame-img.r-1x1{aspect-ratio:1/1;max-height:450px}
+  .frame-img.h-16{height:144px}
+  .frame-img.h-18{height:162px}
+  .frame-img.h-22{height:198px}
+  .frame-img.h-26{height:234px}
+  .frame-img.h-28{height:252px}
+  .frame-cap{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin-top:7.2px;font-family:var(--mono);font-size:10px;letter-spacing:.22em;text-transform:uppercase;opacity:.72}
+  .frame-cap .pf{font-family:var(--serif-zh);font-weight:600;font-size:16px;letter-spacing:.04em;text-transform:none;opacity:.94}
+  .frame-cap .nb{font-family:var(--serif-en);font-style:italic;font-size:19.2px;letter-spacing:.02em;text-transform:none;opacity:.88}
+  .frame-cap .idx{font-family:var(--mono);opacity:.5}
+  figure.tile{display:flex;flex-direction:column;margin:0;min-width:0}
+  figure.tile > .frame-img{flex:0 0 auto}
+
+  /* ============ 导航 ============ */
+  #nav{position:fixed;left:50%;bottom:23.4px;transform:translateX(-50%);z-index:30;display:flex;gap:10px;padding:8px 14px;border-radius:999px;background:rgba(0,0,0,.18);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+  #nav .dot{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.3);cursor:pointer;transition:all .3s ease;border:0;padding:0}
+  #nav .dot:hover{background:rgba(255,255,255,.5);transform:scale(1.15)}
+  #nav .dot.active{background:rgba(255,255,255,.95);width:22px;border-radius:999px}
+  body.light-bg #nav{background:rgba(255,255,255,.25)}
+  body.light-bg #nav .dot{background:rgba(var(--ink-rgb),.25)}
+  body.light-bg #nav .dot.active{background:rgba(var(--ink-rgb),.9)}
+  #hint{position:fixed;bottom:27px;right:48px;z-index:30;font-family:var(--mono);font-size:10px;letter-spacing:.2em;text-transform:uppercase;opacity:.4;mix-blend-mode:difference;color:#aaa}
+  body.low-power #hint{opacity:.72;color:var(--paper);mix-blend-mode:normal}
+  body.light-bg.low-power #hint{color:var(--ink)}
+
+  /* ============================================================
+     ============ LAYOUTS API · 面向 agent 的类（v2）============
+     所有 layouts.md 中的骨架都基于下面这套命名。
+     如果你在 layouts.md 里看到某个类，它必须在下面有定义。
+     ============================================================ */
+
+  /* ---------- .frame：每页主内容容器 ---------- */
+  .frame{flex:1;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+  /* 当 .frame 同时加了 grid 类时，grid 的 display:grid 覆盖 flex */
+  .frame.grid-2-7-5,
+  .frame.grid-2-6-6,
+  .frame.grid-2-8-4,
+  .frame.grid-3-3,
+  .frame.grid-6{display:grid}
+
+  /* ---------- 标题层级（API 名称，衬线为主） ---------- */
+  .h-hero{
+    font-family:var(--serif-zh);
+    font-weight:900;
+    font-size:160px;
+    line-height:.96;
+    letter-spacing:-.02em;
+  }
+  .h-xl{
+    font-family:var(--serif-zh);
+    font-weight:700;
+    font-size:99.2px;
+    line-height:1.08;
+    letter-spacing:-.01em;
+  }
+  .h-sub{
+    font-family:var(--serif-zh);
+    font-weight:500;
+    font-size:49.6px;
+    line-height:1.25;
+    letter-spacing:0;
+    opacity:.7;
+  }
+  .h-md{
+    font-family:var(--serif-zh);
+    font-weight:600;
+    font-size:36.8px;
+    line-height:1.3;
+  }
+  /* 英文标题专用（Playfair 衬线） */
+  .h-hero-en,.h-xl-en{font-family:var(--serif-en);letter-spacing:-.025em}
+
+  /* ---------- lead 引语 ---------- */
+  .lead{
+    font-family:var(--serif-zh);
+    font-weight:400;
+    font-size:28px;
+    line-height:1.5;
+    opacity:.86;
+  }
+
+  /* ---------- meta-row 底部元数据 ---------- */
+  .meta-row{
+    display:flex;
+    gap:1.2em;
+    align-items:baseline;
+    flex-wrap:wrap;
+    font-family:var(--mono);
+    font-size:max(12px,147.2px);
+    letter-spacing:.16em;
+    text-transform:uppercase;
+    opacity:.6;
+  }
+
+  /* ---------- stat-card（数据大字报用） ---------- */
+  .stat-card{
+    display:flex;
+    flex-direction:column;
+    gap:7.2px;
+    align-items:flex-start;
+    padding-top:14.4px;
+    border-top:1px solid currentColor;
+    border-color:rgba(127,127,127,.3);
+  }
+  .stat-card .stat-label{
+    font-family:var(--mono);
+    font-size:max(10px,12.48px);
+    letter-spacing:.24em;
+    text-transform:uppercase;
+    opacity:.55;
+  }
+  .stat-card .stat-nb{
+    font-family:var(--serif-en);
+    font-weight:800;
+    font-size:92.8px;
+    line-height:.9;
+    letter-spacing:-.03em;
+    font-feature-settings:"tnum";
+    margin-top:3.6px;
+  }
+  .stat-card .stat-nb .stat-unit{
+    font-family:var(--serif-zh);
+    font-weight:500;
+    font-size:.38em;
+    letter-spacing:0;
+    opacity:.72;
+    margin-left:.14em;
+  }
+  .stat-card .stat-note{
+    font-family:var(--sans-zh);
+    font-weight:400;
+    font-size:16.8px;
+    line-height:1.5;
+    opacity:.72;
+    margin-top:5.4px;
+  }
+  /* 当 stat-card 用于 grid-4（2x2），数字适度放大；若页面有标题+引文在上方，可内联 style 覆盖为更小值 */
+  .grid-4 .stat-card .stat-nb{font-size:80px}
+  /* 当只有 3 个，字也可以稍大 */
+  .grid-3 .stat-card .stat-nb{font-size:108.8px}
+
+  /* ---------- pipeline（流水线） ---------- */
+  .pipeline-section{
+    margin-top:39.6px;
+    padding-top:25.2px;
+    border-top:1px dashed rgba(127,127,127,.32);
+  }
+  .pipeline-section:first-of-type{
+    border-top:0;
+    padding-top:0;
+    margin-top:27px;
+  }
+  .pipeline-label{
+    font-family:var(--mono);
+    font-size:max(11px,13.6px);
+    letter-spacing:.24em;
+    text-transform:uppercase;
+    opacity:.62;
+    margin-bottom:19.8px;
+  }
+  .pipeline{
+    display:grid;
+    grid-template-columns:repeat(5,1fr);
+    gap:19.2px;
+  }
+  .pipeline[data-cols="3"]{grid-template-columns:repeat(3,1fr)}
+  .pipeline[data-cols="4"]{grid-template-columns:repeat(4,1fr)}
+  .pipeline[data-cols="6"]{grid-template-columns:repeat(6,1fr)}
+  .step{
+    display:flex;
+    flex-direction:column;
+    gap:7.2px;
+    padding-top:12.6px;
+    border-top:1px solid currentColor;
+    border-color:rgba(127,127,127,.35);
+  }
+  .step-nb{
+    font-family:var(--serif-en);
+    font-style:italic;
+    font-weight:500;
+    font-size:18.4px;
+    opacity:.45;
+  }
+  .step-title{
+    font-family:var(--sans-zh);
+    font-weight:700;
+    font-size:24.8px;
+    letter-spacing:.01em;
+    line-height:1.2;
+  }
+  .step-desc{
+    font-family:var(--sans-zh);
+    font-weight:400;
+    font-size:max(12px,15.2px);
+    line-height:1.45;
+    opacity:.72;
+  }
+
+  /* ---------- 网格（layouts.md 所用） ---------- */
+  /* 这些类独立挂到任何容器上都能生效，不依赖 .frame 复合选择器 */
+  .grid-2-7-5{display:grid;grid-template-columns:7fr 5fr;gap:48px 36px;align-items:start}
+  .grid-2-6-6{display:grid;grid-template-columns:1fr 1fr;gap:48px 36px;align-items:start}
+  .grid-2-8-4{display:grid;grid-template-columns:8fr 4fr;gap:48px 36px;align-items:start}
+  .grid-3-3{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    grid-auto-rows:minmax(0,1fr);
+    gap:21.6px 32px;
+  }
+  /* grid-6 已在旧样式里定义为 3x2，这里仅补 align */
+
+  /* ---------- 图片 frame-img（layouts.md 主命名） ---------- */
+  /* 在旧样式里已定义，这里补 img-cap 命名别名与增强 */
+  figure.frame-img{margin:0;display:flex;flex-direction:column;min-width:0}
+  .img-cap{
+    display:block;
+    margin-top:7.2px;
+    font-family:var(--mono);
+    font-size:max(10px,12.8px);
+    letter-spacing:.22em;
+    text-transform:uppercase;
+    opacity:.6;
+  }
+  /* callout src 命名别名 */
+  .callout-src{
+    display:block;
+    margin-top:14.4px;
+    font-family:var(--mono);
+    font-size:11px;
+    letter-spacing:.2em;
+    text-transform:uppercase;
+    opacity:.6;
+  }
+
+  /* ---------- chrome & foot 补位（layouts.md 简单写法） ---------- */
+  .chrome{font-family:var(--mono);font-size:max(11px,12.48px);letter-spacing:.2em;text-transform:uppercase;opacity:.62}
+  .foot{font-family:var(--mono);font-size:max(11px,12.48px);letter-spacing:.18em;text-transform:uppercase;opacity:.5}
+
+  /* ============ 动效系统(Motion One 驱动) ============
+     所有 [data-anim] 元素默认隐藏,进入页面时由 JS 逐个揭示。
+     - cascade(默认):按 DOM 顺序 stagger 120ms 淡入 + y:16→0
+     - hero(hero 页自动):慢一点的 stagger 180ms
+     - quote(含 [data-anim="line"]):逐行 600ms 淡入
+     - directional(含 [data-anim="left|right"]):左→分隔线→右
+     - pipeline(data-animate="pipeline"):Space/→ 手动推进
+     Motion One 没加载成功时(CDN 断 + 本地丢),所有 [data-anim] 会兜底显示。
+  */
+  [data-anim]{opacity:1}
+  body.motion-ready [data-anim]{opacity:0}
+  body.motion-ready [data-anim="left"]{transform:translateX(-24px)}
+  body.motion-ready [data-anim="right"]{transform:translateX(24px)}
+  body.motion-ready [data-anim="line"]{opacity:0;transform:translateY(10px)}
+  body.motion-ready [data-animate="pipeline"] [data-anim]{opacity:.15}
+  body.low-power #deck{transition:none!important}
+  body.low-power *,
+  body.low-power *::before,
+  body.low-power *::after{animation:none!important;transition:none!important}
+  body.low-power.motion-ready [data-anim],
+  body.low-power [data-anim]{opacity:1!important;transform:none!important}
+
+  /* ---------- 响应式降级 ---------- */
+  
+
+  /* ============================================================
+     本 deck 定制：靛蓝瓷结构图示与排版系统
+     所有颜色仅取 --fg / --bg（由当前页的 light / dark 决定）
+     ============================================================ */
+  .slide.light{--fg:var(--ink);--fg-rgb:var(--ink-rgb);--bg:var(--paper);--bg-rgb:var(--paper-rgb)}
+  .slide.dark{--fg:var(--paper);--fg-rgb:var(--paper-rgb);--bg:var(--ink);--bg-rgb:var(--ink-rgb)}
+  .slide .foot{margin-top:21.6px}
+  .slide .frame{position:relative;z-index:1}
+  .d-hero-art{position:absolute;right:80px;top:50%;transform:translateY(-50%);width:576px;z-index:0!important;pointer-events:none;color:var(--fg)}
+  .d-page-title{font-family:var(--serif-zh);font-weight:700;font-size:66.4px;line-height:1.14;letter-spacing:-.01em}
+  .d-page-title-lg{font-family:var(--serif-zh);font-weight:700;font-size:59.2px;line-height:1.15;letter-spacing:-.01em}
+  .d-quote-h{font-family:var(--serif-zh);font-weight:700;font-size:76.8px;line-height:1.2;letter-spacing:-.01em}
+  .d-head{flex:0 0 auto}
+  .d-head .kicker{margin-bottom:16.2px}
+  .d-body{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;position:relative}
+  .d-take{margin-top:25.2px;padding-top:19.8px;border-top:1px solid rgba(var(--fg-rgb),.24);display:flex;align-items:center;justify-content:space-between;gap:32px;font-family:var(--serif-zh);font-size:24px;font-weight:600;line-height:1.35;flex:0 0 auto}
+  .d-take.center{justify-content:center;text-align:center}
+  .d-take .sans{font-family:var(--sans-zh);font-weight:400;font-size:17.6px;opacity:.75}
+
+  .d-node{border:1.5px solid rgba(var(--fg-rgb),.78);padding:19.8px 24px;display:flex;flex-direction:column;gap:10.8px;background:rgba(var(--fg-rgb),.02);min-width:0}
+  .d-node.soft{border-color:rgba(var(--fg-rgb),.28);background:rgba(var(--fg-rgb),.035)}
+  .d-node.solid{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+  .d-node.solid .d-sub,.d-node.solid .d-tag{color:var(--bg);opacity:.8}
+  .d-title{font-family:var(--serif-zh);font-weight:700;font-size:32px;line-height:1.2}
+  .d-title-lg{font-family:var(--serif-zh);font-weight:700;font-size:40px;line-height:1.15}
+  .d-mid{font-family:var(--sans-zh);font-weight:600;font-size:20.8px;line-height:1.35}
+  .d-sub{font-family:var(--sans-zh);font-weight:400;font-size:17.92px;line-height:1.45;opacity:.78}
+  .d-tag{font-family:var(--mono);font-size:max(12px,12.8px);letter-spacing:.18em;text-transform:uppercase;opacity:.58}
+  .d-chips{display:flex;flex-wrap:wrap;gap:9px 12.8px;align-items:center}
+  .d-chip{display:inline-flex;align-items:center;gap:.45em;padding:7.65px 15.2px;border:1px solid rgba(var(--fg-rgb),.34);font-family:var(--sans-zh);font-size:17.92px;font-weight:500;line-height:1.2;white-space:nowrap}
+  .d-chip.solid{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+  .d-chip.soft{background:rgba(var(--fg-rgb),.08);border-color:transparent}
+  .d-chip svg,.d-chip .ico{width:1em;height:1em;stroke-width:2}
+  .d-faint{opacity:.52}
+  .d-icon-row{display:flex;align-items:center;gap:16px}
+  .d-divider{height:1px;background:rgba(var(--fg-rgb),.2);width:100%;margin:2.7px 0}
+  .d-rule{height:1px;background:rgba(var(--fg-rgb),.22);width:100%}
+  .d-grid-2{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center;width:100%}
+  .d-col{display:flex;flex-direction:column;gap:18px;min-width:0}
+
+  /* 横向箭头连接件 */
+  .d-arrow{flex:1;min-width:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5.4px;color:var(--fg)}
+  .d-arrow svg{width:100%;min-width:48px;height:22px;overflow:visible}
+  .d-arrow .lbl{font-size:16px;font-family:var(--sans-zh);opacity:.78;white-space:nowrap;font-weight:500}
+
+  /* 表格线框 */
+  .d-table{border-top:2px solid var(--fg);border-bottom:2px solid var(--fg);width:100%;font-family:var(--sans-zh);background:var(--bg)}
+  .d-tr{display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1px solid rgba(var(--fg-rgb),.2)}
+  .d-tr:last-child{border-bottom:0}
+  .d-tr>div{padding:11.7px 16px;font-size:19.2px;line-height:1.25}
+  .d-tr.hd{background:rgba(var(--fg-rgb),.09);font-weight:700}
+  .d-tr .num{font-family:var(--mono);font-size:17.28px;font-feature-settings:"tnum"}
+
+  /* 软件窗口线框（建筑立面式，直角细线） */
+  .d-win{border:1.5px solid rgba(var(--fg-rgb),.75);background:var(--bg);color:var(--fg)}
+  .d-win-bar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:9.9px 19.2px;border-bottom:1px solid rgba(var(--fg-rgb),.22);font-family:var(--mono);font-size:max(12px,12.8px);letter-spacing:.14em;text-transform:uppercase}
+  .d-win-dots{display:flex;gap:6px}
+  .d-win-dots i{width:8px;height:8px;border:1.5px solid currentColor;display:block;opacity:.65}
+  .d-win-body{padding:19.8px 25.6px}
+
+  /* 深色页里的亮屏（模拟正在使用的屏幕/产品） */
+  .d-screen{background:var(--paper);color:var(--ink);border:1.5px solid var(--paper)}
+  .d-screen .d-win-bar{border-bottom-color:rgba(10,31,61,.2)}
+  .d-screen .d-win-dots i{border-color:var(--ink)}
+
+  /* 表单字段 */
+  .d-field{display:flex;align-items:center;gap:16px;padding:10.35px 0}
+  .d-field .fl{width:4.2em;font-family:var(--sans-zh);font-weight:600;font-size:18.4px}
+  .d-field .fi{flex:1;border:1px solid rgba(var(--fg-rgb),.28);padding:9px 16px;font-family:var(--sans-zh);font-size:16.8px;color:rgba(var(--fg-rgb),.55)}
+  .d-badge{font-family:var(--sans-zh);font-size:16px;padding:4.05px 12px;white-space:nowrap;font-weight:600}
+  .d-badge.solid{background:var(--fg);color:var(--bg)}
+  .d-badge.line{border:1px solid rgba(var(--fg-rgb),.35);opacity:.78}
+
+  /* 分镜与对话 */
+  .d-panel{border-top:2px solid var(--fg);padding-top:16.2px;display:flex;flex-direction:column;gap:14.4px;min-width:0}
+  .d-bubble{border:1.5px solid var(--fg);padding:13.5px 19.2px;font-family:var(--serif-zh);font-weight:600;font-size:22.4px;line-height:1.4;background:var(--bg)}
+  .d-bubble.solid{background:var(--fg);color:var(--bg)}
+  .d-bubble.faint{opacity:.62;border-color:rgba(var(--fg-rgb),.45)}
+
+  /* 聊天气泡（深色页亮屏内使用 --ink） */
+  .d-msg{align-self:flex-end;background:rgba(10,31,61,.1);color:var(--ink);padding:11.7px 19.2px;font-family:var(--sans-zh);font-size:19.2px;font-weight:500;max-width:88%;line-height:1.4}
+  .d-msg-ai{align-self:flex-start;background:rgba(10,31,61,.04);border-left:3px solid var(--ink);color:var(--ink);padding:12.6px 19.2px;font-family:var(--sans-zh);font-size:19.2px;max-width:92%;line-height:1.45;width:88%}
+  .d-chat-input{border:1px solid rgba(10,31,61,.3);padding:10.8px 16px;display:flex;align-items:center;justify-content:space-between;font-family:var(--sans-zh);font-size:16.8px;color:rgba(10,31,61,.5)}
+
+  /* 迷你柱状图（纯 CSS 几何） */
+  .d-minibars{display:flex;align-items:flex-end;gap:8px;height:81px;padding-top:9px}
+  .d-minibars i{flex:1;background:currentColor;display:block;opacity:.78}
+  .d-minibars i.hi{opacity:1;background:var(--fg)}
+
+  /* SVG 通用文字规范 */
+  .d-svg{width:100%;height:auto;display:block;overflow:visible}
+  .d-svg text{font-family:var(--sans-zh);fill:currentColor}
+  .d-svg .t-serif{font-family:var(--serif-zh);font-weight:700}
+  .d-svg .t-mono{font-family:var(--mono);letter-spacing:.12em}
+  .d-svg .t-big{font-size:24px;font-weight:600}
+  .d-svg .t-mid{font-size:20px;font-weight:500}
+  .d-svg .t-sm{font-size:17px;font-weight:400}
+  .d-svg .t-sub{font-size:16px;font-weight:400;opacity:.7}
+
+  /* 架构层叠带 */
+  .d-band{display:flex;align-items:center;justify-content:space-between;gap:32px;padding:19.8px 32px;border:1.5px solid rgba(var(--fg-rgb),.6);width:100%}
+  .d-band.solid{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+  .d-band.base{border:2.5px solid var(--fg);background:rgba(var(--fg-rgb),.05)}
+  .d-band .bl{display:flex;align-items:center;gap:19.2px;font-family:var(--serif-zh);font-weight:700;font-size:29.6px;line-height:1.2}
+
+  /* ESC 索引页：未访问页的动画元素也必须可见 */
+  #overview [data-anim]{opacity:1!important;transform:none!important}
+  /* 低功耗静态模式：直接看到所有元素 */
+  body.low-power [data-anim]{opacity:1!important;transform:none!important}
+
+  /* 口述提示面板（默认隐藏，按 N 切换） */
+  #notes-panel{position:fixed;top:63px;right:38.4px;width:430px;max-height:684px;overflow-y:auto;z-index:60;display:none;padding:22px 24px;background:var(--paper);color:var(--ink);border:1.5px solid var(--ink);box-shadow:0 12px 36px rgba(10,31,61,.18);font-family:var(--sans-zh)}
+  body.notes-open #notes-panel{display:block}
+  #notes-panel .np-kicker{font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;opacity:.6;margin-bottom:8px}
+  #notes-panel .np-title{font-family:var(--serif-zh);font-size:21px;font-weight:700;line-height:1.3;margin-bottom:12px}
+  #notes-panel ul{padding-left:1.2em;margin:0}
+  #notes-panel li{font-size:15px;line-height:1.65;margin-bottom:8px}
+  #notes-panel .np-foot{margin-top:12px;padding-top:10px;border-top:1px solid rgba(10,31,61,.2);font-family:var(--mono);font-size:11px;letter-spacing:.08em;opacity:.65}
+
+  /* 打印 / 导出 PDF：每页一张静态 16:9 */
+  
+
+  
+
+  /* ============================================================
+     固定 1600×900 标准舞台等比缩放（任意窗口/投影比例/缩放级别版式一致）
+     ============================================================ */
+  html,body{width:100%;height:100%;overflow:hidden;background:var(--ink)}
+  canvas.bg{position:fixed;inset:0;width:100vw;height:100vh;z-index:0}
+  #deck{position:fixed;inset:0;height:100vh;display:flex;flex-wrap:nowrap;z-index:10}
+  .slide{width:100vw!important;height:100vh!important;flex:0 0 100vw!important;position:relative!important;padding:0!important;display:block!important;overflow:hidden!important}
+  .slide.light,.slide.hero.light{background:var(--paper)!important;color:var(--ink)}
+  .slide.dark,.slide.hero.dark{background:var(--ink)!important;color:var(--paper)}
+  .slide::before,.slide::after{display:none!important}
+  .stage{width:1600px;height:900px;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(var(--stage-scale,1));transform-origin:center center;padding:54px 96px 90px 96px;display:flex;flex-direction:column;overflow:hidden}
+  .stage .frame{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+  .stage .frame.grid-2-7-5,.stage .frame.grid-2-6-6,.stage .frame.grid-2-8-4,.stage .frame.grid-3-3,.stage .frame.grid-6{display:grid}
+  .stage .chrome{font-size:17px;letter-spacing:.16em;flex:0 0 auto}
+  .stage .foot{margin-top:auto;font-size:16.5px;letter-spacing:.14em;padding-top:18px;flex:0 0 auto}
+  .stage .foot .title{font-size:16.5px}
+  .stage .kicker{font-size:18px;margin-bottom:24px;letter-spacing:.22em}
+  .stage .d-head .kicker{margin-bottom:18px}
+  .stage .d-tag{font-size:16px;letter-spacing:.13em}
+  .stage .d-sub{font-size:19px}
+  .stage .d-chip{font-size:19px}
+  .stage .d-badge{font-size:18px}
+  .stage .meta-row{font-size:17px}
+  .stage .d-svg .t-sm{font-size:18px}
+  .stage .d-svg .t-sub{font-size:16px}
+  #hint{left:2.4vw;right:auto;bottom:2.2vh;font-size:11px;opacity:.5}
+  #nav{max-width:60vw;flex-wrap:wrap;justify-content:center}
+  @media print{
+    @page{size:13.3333in 7.5in;margin:0}
+    html,body{overflow:visible!important;height:auto!important;background:#fff!important}
+    canvas.bg,#nav,#hint,#notes-panel,#overview{display:none!important}
+    #deck{position:static!important;transform:none!important;width:1280px!important;height:auto!important;display:block!important;transition:none!important}
+    .slide{width:1280px!important;height:720px!important;flex:none!important;break-after:page;page-break-after:always;overflow:hidden!important;position:relative!important;display:block!important;padding:0!important}
+    .slide:last-child{break-after:auto;page-break-after:auto}
+    .stage{position:absolute!important;left:0!important;top:0!important;transform:scale(0.8)!important;transform-origin:top left!important;width:1600px!important;height:900px!important;padding:54px 96px 90px 96px!important}
+    [data-anim]{opacity:1!important;transform:none!important}
+  }
+</style>
+</head>
+<body>
+<script>
+  (function(){
+    function fitStage(){
+      var s = Math.min(window.innerWidth / 1600, window.innerHeight / 900);
+      document.documentElement.style.setProperty('--stage-scale', s);
+    }
+    window.__fitStage = fitStage;
+    fitStage();
+    window.addEventListener('resize', fitStage);
+  })();
+</script>
+<script>
+  (function(){
+    const KEY = 'guizang-ppt-low-power';
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const stored = localStorage.getItem(KEY);
+    window.__lowPowerMode = stored === '1' || (stored === null && reduced);
+    function updateHint(){
+      const hint = document.getElementById('hint');
+      if(hint) hint.textContent = `N 提示 · B ${window.__lowPowerMode ? '动态' : '静态'} · ESC 索引`;
+    }
+    window.__setLowPowerMode = function(on, opts={}){
+      window.__lowPowerMode = !!on;
+      document.body.classList.toggle('low-power', window.__lowPowerMode);
+      if(opts.persist !== false) localStorage.setItem(KEY, window.__lowPowerMode ? '1' : '0');
+      if(window.__lowPowerMode && document.getAnimations){
+        document.getAnimations().forEach(a=>a.cancel());
+      }
+      updateHint();
+      dispatchEvent(new CustomEvent('ppt-low-power-change', {detail:{on:window.__lowPowerMode}}));
+      if(window.__playSlide) window.__playSlide(window.__currentSlideIndex || 0);
+    };
+    document.body.classList.toggle('low-power', window.__lowPowerMode);
+    addEventListener('DOMContentLoaded', updateHint, {once:true});
+  })();
+</script>
+
+<canvas id="bg-dark" class="bg"></canvas>
+<canvas id="bg-light" class="bg"></canvas>
+<div id="hint">N 提示 · B 静态 · ESC 索引</div>
+
+<div id="deck">
+<section class="slide hero dark">
+  <div class="stage">
+  <div class="chrome"><div>斯斯私董内训 · 信息化与 AI 实操分享</div><div>12.29 · 私董专场</div></div>
+  <div class="d-hero-art" aria-hidden="true">
+    <svg viewBox="0 0 420 420" fill="none" stroke="currentColor">
+      <g opacity=".14" stroke-width="1">
+        <line x1="30" y1="210" x2="390" y2="210"/><line x1="210" y1="30" x2="210" y2="390"/>
+        <rect x="72" y="72" width="276" height="276"/>
+        <rect x="116" y="116" width="188" height="188"/>
+      </g>
+      <g opacity=".34" stroke-width="1.4">
+        <rect x="102" y="102" width="28" height="28"/><rect x="158" y="102" width="28" height="28"/><rect x="214" y="102" width="28" height="28"/><rect x="270" y="102" width="28" height="28"/>
+        <rect x="102" y="158" width="28" height="28"/><rect x="158" y="158" width="28" height="28"/><rect x="214" y="158" width="28" height="28"/><rect x="270" y="158" width="28" height="28"/>
+        <rect x="102" y="214" width="28" height="28"/><rect x="158" y="214" width="28" height="28"/><rect x="214" y="214" width="28" height="28"/><rect x="270" y="214" width="28" height="28"/>
+        <rect x="102" y="270" width="28" height="28"/><rect x="158" y="270" width="28" height="28"/><rect x="214" y="270" width="28" height="28"/><rect x="270" y="270" width="28" height="28"/>
+      </g>
+      <path d="M76 296 L172 200 L316 116" stroke-width="2" opacity=".65"/>
+      <circle cx="76" cy="296" r="5" fill="currentColor" opacity=".6"/>
+      <rect x="162" y="190" width="28" height="28" fill="currentColor"/>
+      <circle cx="316" cy="116" r="9" fill="currentColor"/>
+    </svg>
+  </div>
+  <div class="frame" style="display:grid;gap:28px;align-content:center;min-height:0">
+    <div class="kicker" data-anim>一场结合我们自己业务的内部分享</div>
+    <h1 class="h-hero" data-anim style="font-size:112px;line-height:1.12;white-space:nowrap"><span style="display:block">小团队，</span><span style="display:block">也能弯道超车</span></h1>
+    <h2 class="h-sub" data-anim style="opacity:.92;font-size:36px;line-height:1.4">用 AI 管好客户、销售额和复购，把生意做得更有数</h2>
+    <div class="meta-row" data-anim style="margin-top:12px"><span>潇文</span><span>·</span><span>斯斯私董内训</span></div>
+  </div>
+  <div class="foot"><div>从我们自己的真实系统与踩过的坑聊起</div><div>斯斯私董内训</div></div>
+  <template class="notes"></template>
+  </div>
+</section>
+
+<section class="slide light">
+  <div class="stage">
+  <div class="chrome"><div>斯斯私董内训 · 开场</div><div>02 / 26</div></div>
+  <div class="frame">
+    <div class="d-head">
+      <div class="kicker" data-anim>先说说为什么想聊这个话题</div>
+      <h2 class="d-page-title" style="font-size:60px" data-anim>很多小团队，都卡在这几件日常小事上</h2>
+    </div>
+    <div class="d-body" style="margin-top:16px">
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:28px;width:100%">
+        <div class="d-node" data-anim style="padding:30px 28px;gap:18px;border-top:3px solid var(--fg)">
+          <i data-lucide="message-square" style="width:32px;height:32px"></i>
+          <div class="d-title" style="font-size:31px;line-height:1.3">找客户记录，<br>要靠翻微信</div>
+          <div class="d-sub" style="font-size:20px;line-height:1.6">跟到哪一步得问经办人，<br>人休假或离职接手很费劲。</div>
+        </div>
+        <div class="d-node" data-anim style="padding:30px 28px;gap:18px;border-top:3px solid var(--fg)">
+          <i data-lucide="file-text" style="width:32px;height:32px"></i>
+          <div class="d-title" style="font-size:31px;line-height:1.3">老板要个数，<br>得凑好几张表</div>
+          <div class="d-sub" style="font-size:20px;line-height:1.6">问一句卖了多少、谁复购了，<br>得停下手里的活汇总半天。</div>
+        </div>
+        <div class="d-node" data-anim style="padding:30px 28px;gap:18px;border-top:3px solid var(--fg)">
+          <i data-lucide="clock" style="width:32px;height:32px"></i>
+          <div class="d-title" style="font-size:31px;line-height:1.3">想问细一点，<br>就得等人做表</div>
+          <div class="d-sub" style="font-size:20px;line-height:1.6">固定报表里没有的口径，<br>临时提出来要排期等结果。</div>
+        </div>
+      </div>
+    </div>
+    <div class="d-take" data-anim>
+      <span style="font-size:25px;font-weight:500">我自己做业务、带团队时，这三件事都反复遇到过。今天不讲标准答案，就把我们怎么想通、怎么做出来的如实聊一遍。</span>
+    </div>
+  </div>
+  <div class="foot"><div>三个常见的日常困境 · 来自真实业务场景</div><div>开场</div></div>
+  <template class="notes"></template>
+  </div>
+</section>
+
+<section class="slide dark">
+  <div class="stage">
+  <div class="chrome">
+    <div>第一部分 · 先看真系统</div>
+    <div>03 / 26</div>
+  </div>
+  <div class="frame">
+    <div class="d-head"><h2 class="d-page-title" data-anim>我们自己天天在用的两套系统</h2></div>
+    <div class="d-body" style="margin-top:16px">
+      <div style="display:grid;grid-template-columns:4.8fr 2.4fr 4.8fr;align-items:stretch;width:100%;height:450px">
+        <div style="display:flex;flex-direction:column;gap:24px" data-anim>
+          <div class="d-node" style="flex:1.18;justify-content:center;padding:24px 26px;gap:14px">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <div style="display:flex;align-items:center;gap:14px">
+                <i data-lucide="users" class="ico-md"></i>
+                <span class="d-title-lg" style="font-size:36px">客户系统</span>
+              </div>
+              <span class="d-tag">管客户与成交</span>
+            </div>
+            <div class="d-chips">
+              <span class="d-chip solid">客户与归属</span><span class="d-chip">跟进与线索</span><span class="d-chip">成交记录</span>
+            </div>
+            <div class="d-chips">
+              <span class="d-chip">交付与未交付次数</span><span class="d-chip">资料与素材</span>
+            </div>
+          </div>
+          <div class="d-node" style="flex:1;justify-content:center;padding:24px 26px;gap:14px">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <div style="display:flex;align-items:center;gap:14px">
+                <i data-lucide="brain" class="ico-md"></i>
+                <span class="d-title-lg" style="font-size:36px">项目大脑</span>
+              </div>
+              <span class="d-tag">管项目与进展</span>
+            </div>
+            <div class="d-chips">
+              <span class="d-chip solid">项目、任务与排期</span><span class="d-chip">群消息自动整理</span><span class="d-chip">晨报与提醒</span>
+            </div>
+            <div style="font-family:var(--sans-zh);font-size:18px;opacity:.72">早期灵感与指导 · 感谢润宇老师</div>
+          </div>
+        </div>
+
+        <div data-anim style="display:flex;align-items:center;justify-content:center;padding:0 8px">
+          <svg viewBox="0 0 320 500" preserveAspectRatio="none" style="width:100%;height:100%;overflow:visible" role="img" aria-label="客户系统与项目大脑通过标准接口连接电脑上的 AI 助手">
+            <g fill="none" stroke="currentColor" stroke-width="1.8" vector-effect="non-scaling-stroke">
+              <path d="M0 125 L88 218" vector-effect="non-scaling-stroke"/>
+              <path d="M0 375 L88 282" vector-effect="non-scaling-stroke"/>
+            </g>
+            <circle cx="0" cy="125" r="4" fill="currentColor"/><circle cx="0" cy="375" r="4" fill="currentColor"/>
+            <rect x="88" y="190" width="148" height="120" fill="currentColor"/>
+            <text x="162" y="246" text-anchor="middle" style="font-family:var(--serif-zh);font-weight:700;font-size:26px;fill:var(--bg)">标准接口</text>
+            <text x="162" y="280" text-anchor="middle" style="font-family:var(--sans-zh);font-size:18px;fill:var(--bg);opacity:.88">查数据 · 写数据</text>
+            <g fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M240 228 H310 M300 220 l10 8 -10 8" vector-effect="non-scaling-stroke"/>
+              <path d="M314 274 H246 M256 266 l-10 8 10 8" vector-effect="non-scaling-stroke"/>
+            </g>
+          </svg>
+        </div>
+
+        <div class="d-screen" data-anim style="display:flex;flex-direction:column">
+          <div class="d-win-bar" style="color:var(--ink)">
+            <div class="d-win-dots"><i></i><i></i><i></i></div>
+            <span>电脑上的 AI 助手（比如 WorkBuddy）</span>
+          </div>
+          <div style="padding:28px 28px;display:flex;flex-direction:column;gap:22px;flex:1;justify-content:center">
+            <div class="d-msg" style="font-size:21px">帮我看看这个月的销售额和复购情况</div>
+            <div class="d-msg-ai" style="font-size:21px">
+              <div style="font-family:var(--sans-zh);font-size:17px;opacity:.65;margin-bottom:10px">AI 助手 · 通过接口去系统里查数据</div>
+              <div style="font-family:var(--serif-zh);font-weight:700;font-size:25px">查完直接在这里给你答案</div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:4px">
+              <div style="border:1px solid rgba(10,31,61,.35);padding:16px 12px;text-align:center;font-family:var(--sans-zh);font-weight:600;font-size:20px;color:var(--ink)">往里录入与整理</div>
+              <div style="border:1px solid rgba(10,31,61,.35);padding:16px 12px;text-align:center;font-family:var(--sans-zh);font-weight:600;font-size:20px;color:var(--ink)">往外查询与分析</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="d-take center" data-anim>
+      <span>两个系统分工很清楚：一个管客户与成交，一个管项目与进展，都接给 AI 助手用</span>
+    </div>
+  </div>
+  <div class="foot">
+    <div>客户系统 · 项目大脑 · 统一接给 AI 助手</div>
+    <div>两套系统</div>
+  </div>
+  <template class="notes"></template>
+  </div>
+</section>
+
+<section class="slide light">
+  <div class="stage">
+  <div class="chrome">
+    <div>第一部分 · 客户系统</div>
+    <div>04 / 26</div>
+  </div>
+  <div class="frame">
+    <div class="d-head"><h2 class="d-page-title" data-anim>客户的家底，集中放在公司手里</h2></div>
+    <div class="d-body" style="margin-top:16px">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px 32px;width:100%"><div class="d-node solid" data-anim style="padding:28px 28px;gap:16px">
+      <div style="display:flex;align-items:center;gap:14px">
+        <i data-lucide="users" style="width:30px;height:30px"></i>
+        <div class="d-title" style="font-size:32px;color:var(--bg);">客户归谁、从哪来</div>
+      </div>
+      <div class="d-sub" style="font-size:21px;line-height:1.5;color:var(--bg);opacity:.9">客户资料、来源渠道、归属负责人都在公司手里，不靠个人脑子记</div>
+    </div>
+<div class="d-node " data-anim style="padding:28px 28px;gap:16px">
+      <div style="display:flex;align-items:center;gap:14px">
+        <i data-lucide="message-square" style="width:30px;height:30px"></i>
+        <div class="d-title" style="font-size:32px;">跟进与意向有记录</div>
+      </div>
+      <div class="d-sub" style="font-size:21px;line-height:1.5;">上次什么时候联系的、客户问过哪个产品，随时一查就有</div>
+    </div>
+<div class="d-node " data-anim style="padding:28px 28px;gap:16px">
+      <div style="display:flex;align-items:center;gap:14px">
+        <i data-lucide="clipboard-list" style="width:30px;height:30px"></i>
+        <div class="d-title" style="font-size:32px;">买了什么、剩几次</div>
+      </div>
+      <div class="d-sub" style="font-size:21px;line-height:1.5;">成交记录连着交付和剩余次数，买了还没用的服务一目了然</div>
+    </div>
+<div class="d-node " data-anim style="padding:28px 28px;gap:16px">
+      <div style="display:flex;align-items:center;gap:14px">
+        <i data-lucide="sparkles" style="width:30px;height:30px"></i>
+        <div class="d-title" style="font-size:32px;">谁有需求、谁有风险</div>
+      </div>
+      <div class="d-sub" style="font-size:21px;line-height:1.5;">从跟进和资料里自动整理客户的需求、意向和风险信号</div>
+    </div></div>
+    </div>
+    <div class="d-take center" data-anim>
+      <span>不只记一个名字电话：把跟进、成交、交付和复购线索连成一条线</span>
+    </div>
+  </div>
+  <div class="foot">
+    <div>客户信息 · 跟进线索 · 成交与权益 · 需求与风险</div>
+    <div>客户系统</div>
+  </div>
+  <template class="notes"></template>
+  </div>
+</section>
+
+<section class="slide light">
+  <div class="stage">
+  <div class="chrome">
+    <div>一线不用手填大表 · 真实工作流</div>
+    <div>05 / 26</div>
+  </div>
+  <div class="frame">
+    <div class="d-head"><h2 class="d-page-title" data-anim>资料交给 AI，自动整理入库</h2></div>
+    <div class="d-body" style="margin-top:16px">
+      <div style="display:flex;align-items:center;width:100%;gap:24px" data-anim>
+        <!-- 左：原始资料 -->
+        <div style="flex:1.05;display:flex;flex-direction:column;gap:14px">
+          <div class="d-tag" style="margin-bottom:4px">平时手上就有这些</div>
+          <div class="d-bubble faint" style="font-size:23px">一段客户聊天记录</div>
+          <div class="d-bubble faint" style="font-size:23px">一份咨询沟通整理稿</div>
+          <div class="d-bubble faint" style="font-size:23px">几张活动照片或图片素材</div>
+        </div>
+        <!-- 中：交给 AI -->
+        <div style="flex:.9;display:flex;flex-direction:column;align-items:center;gap:14px">
+          <div class="d-chip solid" style="font-size:22px">交给 AI 整理</div>
+          <svg width="150" height="34" viewBox="0 0 150 34" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M4 17h134M126 8l12 9-12 9"/></svg>
+          <div class="d-sub" style="font-size:18px;text-align:center">不用人分门别类</div>
+        </div>
+        <!-- 右：自动拆好入库 -->
+        <div style="flex:1.45;display:flex;flex-direction:column;gap:12px">
+          <div class="d-tag" style="margin-bottom:2px">自动写进系统对应的位置</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+            <div class="d-node" style="padding:20px 20px;gap:8px">
+              <div class="d-mid" style="font-size:23px">客户档案</div>
+              <div class="d-sub" style="font-size:18px">匹配老客户或补全新客户</div>
+            </div>
+            <div class="d-node" style="padding:20px 20px;gap:8px">
+              <div class="d-mid" style="font-size:23px">跟进与线索</div>
+              <div class="d-sub" style="font-size:18px">聊了什么、对什么感兴趣</div>
+            </div>
+            <div class="d-node" style="padding:20px 20px;gap:8px">
+              <div class="d-mid" style="font-size:23px">交付与资料</div>
+              <div class="d-sub" style="font-size:18px">挂上对应场次和客户名下</div>
+            </div>
+            <div class="d-node solid" style="padding:20px 20px;gap:8px">
+              <div class="d-mid" style="font-size:23px;color:var(--bg)">素材自动归档</div>
+              <div class="d-sub" style="font-size:18px;color:var(--bg)">AI 识别内容、打好标签</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="d-take center" data-anim>
+      <span>后端记得细，前端动作少——一线不嫌麻烦，数据才真的能天天落进来</span>
+    </div>
+  </div>
+  <div class="foot">
+    <div>聊天记录 / 整理稿 / 素材 → AI 整理 → 各归其位</div>
+    <div>一线减负</div>
+  </div>
+  <template class="notes"></template>
+  </div>
+</section>
+
+<section class="slide dark">
+  <div class="stage">
+  <div class="chrome">
+    <div>真系统实盘 · 演示 01</div>
+    <div>06 / 26</div>
+  </div>
+  <div class="frame">
+    
+    <div class="d-body" style="justify-content:center;gap:32px;padding-top:0">
+    <div class="kicker" data-anim style="margin-bottom:0">真系统实盘 · 客户系统</div>
+    <h2 class="h-hero" style="font-size:96px;line-height:1.12" data-anim>盘一盘客户，看看销售额与复购</h2>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:34px;margin-top:10px;width:100%">
+      <div class="d-node" data-anim style="padding:30px 32px;gap:18px;border-width:2px">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <span class="d-tag" style="font-size:18px">演示一 · 客户家底</span>
+          <i data-lucide="search" style="width:30px;height:30px"></i>
+        </div>
+        <div class="d-bubble" style="font-size:25px">「哪些客户最近该跟进了？」</div>
+        <div class="d-sub" style="font-size:20px">现场演示：查跟进、查线索、查买了还没交付的次数</div>
+      </div>
+      <div class="d-node solid" data-anim style="padding:30px 32px;gap:18px">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <span class="d-tag" style="font-size:18px;color:var(--bg)">演示二 · 销售额与复购</span>
+          <i data-lucide="chart-column" style="width:30px;height:30px"></i>
+        </div>
+        <div class="d-bubble" style="font-size:25px;border-color:rgba(var(--paper-rgb),.4);background:transparent;color:var(--bg)">「这个月销售额多少？谁复购了？」</div>
+        <div class="d-sub" style="font-size:20px;color:var(--bg)">现场演示：销售额汇总、对比，以及复购客户分析</div>
+      </div>
+    </div>
+    <div data-anim style="margin-top:8px;border:1.5px dashed rgba(var(--fg-rgb),.5);padding:20px 28px;text-align:center;font-family:var(--sans-zh);font-weight:500;font-size:22px">
+      说明：现场演示全部使用专门设计的示例案例，不展示任何真实客户数据
+    </div>
+  </div>
+  </div>
+  <div class="foot">
+    <div>盘客户 · 看销售额 · 看复购（示例案例）</div>
+    <div>演示 01</div>
+  </div>
+  <template class="notes"></template>
+  </div>
+</section>
+
+<section class="slide light">
+  <div class="stage">
+  <div class="chrome">
+    <div>第一部分 · 项目大脑</div>
+    <div>07 / 26</div>
+  </div>
+  <div class="frame">
+    <div class="d-head"><h2 class="d-page-title" data-anim>项目大脑：不用挨个私聊问进度</h2></div>
+    <div class="d-body" style="margin-top:12px">
+      <p class="lead" data-anim style="font-size:26px;margin-bottom:20px">团队在群里照常说话干活，项目大脑负责把「谁、什么时候、做什么、卡在哪」理清楚。</p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:22px 28px;width:100%"><div class="d-node" data-anim style="padding:26px 26px;gap:14px">
+      <div style="display:flex;align-items:center;gap:12px">
+        <i data-lucide="message-square" style="width:28px;height:28px"></i>
+        <div class="d-title" style="font-size:29px">群消息自动整理</div>
+      </div>
+      <div class="d-sub" style="font-size:20px;line-height:1.5">团队在群里说进展、提风险、做决定，系统按项目自动归类收好</div>
+    </div>
+<div class="d-node" data-anim style="padding:26px 26px;gap:14px">
+      <div style="display:flex;align-items:center;gap:12px">
+        <i data-lucide="bell" style="width:28px;height:28px"></i>
+        <div class="d-title" style="font-size:29px">晨报、梳理与提醒</div>
+      </div>
+      <div class="d-sub" style="font-size:20px;line-height:1.5">今天谁该做什么、哪个任务逾期了、哪个项目一直没动静，主动提醒</div>
+    </div>
+<div class="d-node" data-anim style="padding:26px 26px;gap:14px">
+      <div style="display:flex;align-items:center;gap:12px">
+        <i data-lucide="file-text" style="width:28px;height:28px"></i>
+        <div class="d-title" style="font-size:29px">每个项目一页简报</div>
+      </div>
+      <div class="d-sub" style="font-size:20px;line-height:1.5">项目现在到哪一步、关键时间点是什么，打开或问一句就看清</div>
+    </div>
+<div class="d-node" data-anim style="padding:26px 26px;gap:14px">
+      <div style="display:flex;align-items:center;gap:12px">
+        <i data-lucide="bot" style="width:28px;height:28px"></i>
+        <div class="d-title" style="font-size:29px">随时问一句就查</div>
+      </div>
+      <div class="d-sub" style="font-size:20px;line-height:1.5">在电脑 AI 助手里或群里机器人问：「我本周有什么任务？」</div>
+    </div></div>
+    </div>
+    <div class="d-take center" data-anim>
+      <span style="font-size:27px">分工很明确：项目大脑专心管「人、事、时间、进展」，账和销售数字归客户与成交系统管</span>
+    </div>
+  </div>
+  <div class="foot">
+    <div>群消息整理 · 晨报提醒 · 项目简报 · 随问随查</div>
+    <div>项目大脑</div>
+  </div>
+  <template class="notes"></template>
+  </div>
+</section>
+
+<section class="slide dark">
+  <div class="stage">
+  <div class="chrome"><div>第一部分 · 项目大脑细节</div><div>08 / 26</div></div>
+  <div class="frame">
+    <div class="d-head">
+      <div class="kicker" data-anim>工具再好，团队愿意天天用才算数</div>
+      <h2 class="d-page-title" data-anim>团队愿意用的三个理由</h2>
+    </div>
+    <div class="d-body" style="margin-top:14px">
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:28px;width:100%">
+        <div class="d-node" data-anim style="padding:30px 28px;gap:16px;border-top:4px solid var(--fg)">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <i data-lucide="clipboard-list" style="width:30px;height:30px"></i>
+            <span class="d-tag">01</span>
+          </div>
+          <div class="d-title" style="font-size:30px;line-height:1.25">自带项目模板和 SOP</div>
+          <div style="display:inline-block;background:var(--fg);color:var(--bg);padding:8px 16px;font-family:var(--serif-zh);font-weight:700;font-size:24px;align-self:flex-start">积累有复利</div>
+          <div class="d-sub" style="font-size:20px;line-height:1.55">做过的项目模板和标准流程留下来，下一个项目直接复用、越做越顺</div>
+        </div>
+        <div class="d-node" data-anim style="padding:30px 28px;gap:16px;border-top:4px solid var(--fg)">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <i data-lucide="message-square" style="width:30px;height:30px"></i>
+            <span class="d-tag">02</span>
+          </div>
+          <div class="d-title" style="font-size:30px;line-height:1.25">飞书群里照常聊</div>
+          <div style="display:inline-block;background:var(--fg);color:var(--bg);padding:8px 16px;font-family:var(--serif-zh);font-weight:700;font-size:24px;align-self:flex-start">不改变工作习惯</div>
+          <div class="d-sub" style="font-size:20px;line-height:1.55">进展、问题、打卡都在群里说，系统自动记下来，不用另开网页填表</div>
+        </div>
+        <div class="d-node solid" data-anim style="padding:30px 28px;gap:16px">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <i data-lucide="shield-check" style="width:30px;height:30px"></i>
+            <span class="d-tag" style="color:var(--bg)">03</span>
+          </div>
+          <div class="d-title" style="font-size:30px;line-height:1.25;color:var(--bg)">AI 帮忙记，人来把关</div>
+          <div style="display:inline-block;border:1.5px solid rgba(var(--paper-rgb),.5);padding:8px 16px;font-family:var(--serif-zh);font-weight:700;font-size:24px;align-self:flex-start;color:var(--bg)">少操心 · 不出错</div>
+          <div class="d-sub" style="font-size:20px;line-height:1.55;color:var(--bg);opacity:.9">平时说句话就能查和记；关键排期或负责人改动先请你确认才生效</div>
+        </div>
+      </div>
+    </div>
+    <div class="d-take center" data-anim>
+      <span style="font-size:26px">经验留得住、聊天习惯不用改、操作不费心——这样的工具大家才愿意天天打开</span>
+    </div>
+  </div>
+  <div class="foot">
+    <div>模板与 SOP 复用 · 飞书群聊不变 · AI 帮忙与确认</div>
+    <div>团队愿意用</div>
+  </div>
+  <template class="notes"></template>
+  </div>
+</section>
+
+<section class="slide light">
+  <div class="stage">
+  <div class="chrome"><div>真系统实盘 · 项目大脑</div><div>09 / 26</div></div>
+  <div class="frame">
+    <div class="d-body" style="justify-content:center;gap:30px;padding-top:0">
+      <div class="kicker" data-anim style="margin-bottom:0">项目大脑实盘 · 看进展 + 飞书互动</div>
+      <h2 class="h-hero" data-anim style="font-size:84px;line-height:1.12;white-space:nowrap">项目大脑，现场跑给你看</h2>
+      <div style="display:grid;grid-template-columns:1fr 1.15fr;gap:32px;margin-top:8px;width:100%">
+        <div class="d-node" data-anim style="padding:32px 34px;gap:20px;border-top:4px solid var(--fg)">
+          <div class="d-tag" style="font-size:19px">演示 1 · 项目进展页</div>
+          <div class="d-title-lg" style="font-size:44px;line-height:1.2">项目进展与时间线</div>
+          <div style="display:flex;flex-direction:column;gap:14px;margin-top:4px">
+            <div class="d-sub" style="font-size:22px;color:var(--fg);opacity:.9">· 打开项目进展页，看当前整体状态</div>
+            <div class="d-sub" style="font-size:22px;color:var(--fg);opacity:.9">· 看时间线：进展、风险、决策、排期变化按时间排好</div>
+          </div>
+        </div>
+        <div class="d-node" data-anim style="padding:32px 34px;gap:22px;border-top:4px solid var(--fg)">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <span class="d-tag" style="font-size:19px">演示 2 · 飞书互动</span>
+            <i data-lucide="message-square" style="width:28px;height:28px"></i>
+          </div>
+          <div class="d-chips" style="gap:14px">
+            <span class="d-chip solid" style="font-size:25px;padding:12px 24px">打卡</span>
+            <span class="d-chip solid" style="font-size:25px;padding:12px 24px">互动</span>
+            <span class="d-chip solid" style="font-size:25px;padding:12px 24px">查询</span>
+            <span class="d-chip solid" style="font-size:25px;padding:12px 24px">结项</span>
+          </div>
+          <div class="d-sub" style="font-size:21px;line-height:1.5">在飞书群里现场发指令、看机器人回复与确认卡片，走一遍从日常互动到项目收尾的流程</div>
+        </div>
+      </div>
+      <div data-anim style="margin-top:10px;background:var(--fg);color:var(--bg);padding:22px 28px;text-align:center;font-family:var(--sans-zh);font-weight:600;font-size:24px;line-height:1.35">
+        说明：现场只演示专门准备的示例项目与示例群，不涉及任何真实业务数据
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>演示 1 项目进展与时间线 · 演示 2 飞书打卡互动查询结项</div>
+    <div>项目大脑演示</div>
+  </div>
+  <template class="notes"></template>
+  </div>
+</section>
+
+<section class="slide dark">
+  <div class="stage">
+  <div class="chrome"><div>第一部分 · 团队分工的核心</div><div>10 / 26</div></div>
+  <div class="frame">
+    <div class="d-head">
+      <div class="kicker" data-anim>为什么分工不会乱？因为大家看的是同一个源头</div>
+      <h2 class="d-page-title" style="font-size:54px" data-anim>所有核心数据，都汇总在同一个 CRM 里</h2>
+    </div>
+    <div class="d-body" style="margin-top:12px;justify-content:space-between">
+      <div style="display:grid;grid-template-columns:1fr 1.3fr;gap:36px;width:100%">
+        <div class="d-node" data-anim style="padding:26px 30px;gap:14px">
+          <div style="display:flex;justify-content:space-between;align-items:baseline">
+            <span class="d-title-lg" style="font-size:42px">斯斯</span>
+            <span class="d-tag" style="font-size:16px">从 CRM 读数与思考</span>
+          </div>
+          <div class="d-chips" style="gap:12px">
+            <span class="d-chip" style="font-size:20px">统计（销售额 / 复购）</span>
+            <span class="d-chip" style="font-size:20px">监控进展</span>
+            <span class="d-chip" style="font-size:20px">思考与决策</span>
+          </div>
+          <div class="d-sub" style="font-size:20px">不需要找人现做表，直接查到最新的汇总结果</div>
+        </div>
+        <div class="d-node" data-anim style="padding:26px 30px;gap:14px">
+          <div style="display:flex;justify-content:space-between;align-items:baseline">
+            <span class="d-title-lg" style="font-size:42px">团队</span>
+            <span class="d-tag" style="font-size:16px">往 CRM 维护与查询</span>
+          </div>
+          <div class="d-chips" style="gap:12px">
+            <span class="d-chip" style="font-size:20px">客户信息维护</span>
+            <span class="d-chip" style="font-size:20px">素材入库</span>
+            <span class="d-chip" style="font-size:20px">成交记录</span>
+            <span class="d-chip" style="font-size:20px">客户线索</span>
+            <span class="d-chip" style="font-size:20px">信息查询</span>
+          </div>
+          <div class="d-sub" style="font-size:20px">日常该记的客户、成交、资料和素材，都进同一个库</div>
+        </div>
+      </div>
+
+      <!-- 汇聚箭头行 -->
+      <div style="display:grid;grid-template-columns:1fr 1.3fr;gap:36px;width:100%;margin:6px 0" data-anim>
+        <div style="display:flex;align-items:center;justify-content:center;gap:14px">
+          <svg width="30" height="52" viewBox="0 0 30 52" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M15 48V6M6 16l9-10 9 10"/></svg>
+          <span class="d-mid" style="font-size:20px">实时读到最新汇总</span>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:center;gap:14px">
+          <svg width="30" height="52" viewBox="0 0 30 52" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M15 4v42M6 36l9 10 9-10"/></svg>
+          <span class="d-mid" style="font-size:20px">日常维护与记录写进这里</span>
+        </div>
+      </div>
+
+      <!-- 底部 CRM 源头底座 -->
+      <div class="d-node solid" data-anim style="width:100%;padding:24px 34px;flex-direction:row;align-items:center;justify-content:space-between;gap:24px">
+        <div style="font-family:var(--serif-zh);font-weight:700;font-size:34px;color:var(--bg);white-space:nowrap">同一套数据源头：CRM</div>
+        <div style="font-family:var(--sans-zh);font-weight:500;font-size:21px;color:var(--bg);opacity:.92;text-align:right">客户信息 · 线索跟进 · 成交记录 · 交付权益 · 资料素材</div>
+      </div>
+    </div>
+    <div class="d-take center" data-anim>
+      <span style="font-size:27px">团队录进同一个地方，老板查的是同一份数据——不再各记各的表、不再对不上数</span>
+    </div>
+  </div>
+  <div class="foot">
+    <div>单一数据源头 CRM · 团队维护、斯斯使用同一份数据</div>
+    <div>数据源头</div>
+  </div>
+  <template class="notes"></template>
+  </div>
+</section>
+
+<section class="slide light">
+  <div class="stage">
+  <div class="chrome"><div>第二部分 · 信息化与数字化</div><div>11 / 26</div></div>
+  <div class="frame">
+    <div class="d-head">
+      <div class="kicker" data-anim>看完我们的做法，回头把基础概念说清楚</div>
+      <h2 class="d-page-title" style="font-size:64px" data-anim>信息化，就是把经营记录搬进电脑</h2>
+    </div>
+    <div class="d-body" style="margin-top:14px">
+      <div style="display:flex;align-items:stretch;gap:18px;width:100%" data-anim>
+        <div class="d-node soft" style="flex:1.05;padding:24px 24px;gap:14px">
+          <div class="d-tag">过去靠纸的时候</div>
+          <div class="d-title" style="font-size:28px">纸质记录时代</div>
+          <div class="d-chips" style="gap:10px"><span class="d-chip" style="font-size:18px">填表盖章</span><span class="d-chip" style="font-size:18px">账本记账</span><span class="d-chip" style="font-size:18px">锁进柜子</span></div>
+          <div class="d-sub" style="font-size:19px">财务、合同、审批都靠纸</div>
+        </div>
+        <div style="flex:0 0 150px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px">
+          <span class="d-sub" style="font-size:18px;white-space:nowrap">电脑普及</span>
+          <svg width="120" height="24" viewBox="0 0 120 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12h104M98 4l12 8-12 8"/></svg>
+        </div>
+        <div class="d-node solid" style="flex:1.15;padding:24px 24px;gap:14px">
+          <div class="d-tag" style="color:var(--bg)">信息化做的事</div>
+          <div class="d-title" style="font-size:30px;color:var(--bg)">资料存进电脑</div>
+          <div class="d-sub" style="font-size:20px;color:var(--bg);opacity:.9">客户、合同、凭证、审批记录都电子化放到电脑里</div>
+        </div>
+        <div style="flex:0 0 130px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px">
+          <span class="d-sub" style="font-size:18px;white-space:nowrap">再进一步</span>
+          <svg width="110" height="24" viewBox="0 0 110 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12h94M88 4l12 8-12 8"/></svg>
+        </div>
+        <div class="d-node" style="flex:1;padding:24px 24px;gap:14px;border-width:2px">
+          <div class="d-tag">第二阶段</div>
+          <div class="d-title" style="font-size:30px">数字化</div>
+          <div class="d-sub" style="font-size:20px">存好后方便查和算</div>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:32px;margin-top:28px;width:100%" data-anim>
+        <div style="border-top:2px solid var(--fg);padding-top:18px">
+          <div class="d-mid" style="font-size:25px">好处一：保管省事</div>
+          <div class="d-sub" style="font-size:20px;margin-top:6px">不用再堆一屋子账本、留一堆纸，存放归档轻松很多</div>
+        </div>
+        <div style="border-top:2px solid var(--fg);padding-top:18px">
+          <div class="d-mid" style="font-size:25px">好处二：有了在电脑上汇总统计的条件</div>
+          <div class="d-sub" style="font-size:20px;margin-top:6px">注意是「有条件」——存进去了，不代表自动就能算明白</div>
+        </div>
+      </div>
+    </div>
+    <div class="d-take center" data-anim>
+      <span style="font-size:26px">信息化先解决「记录下来、存进电脑」的问题；存好之后好不好用，是下一个问题</span>
+    </div>
+  </div>
+  <div class="foot"><div>信息化 = 经营资料电子化存进电脑</div><div>信息化定义</div></div>
+  <template class="notes"></template>
+  </div>
+</section>
+
+<section class="slide dark">
+  <div class="stage">
+  <div class="chrome"><div>第二部分 · 信息化与数字化</div><div>12 / 26</div></div>
+  <div class="frame grid-2-6-6" style="gap:72px;align-items:center;padding-top:9px">
+    <div class="d-col" style="gap:28.8px">
+      <div>
+        <div class="kicker" data-anim>「把纸质材料全扫进电脑，不就行了？」</div>
+        <h2 class="h-xl" style="font-size:73.6px;line-height:1.18" data-anim>全存进电脑，<br>还是难查难算</h2>
+      </div>
+      <p class="lead" style="font-size:26.4px" data-anim>扫出来的全是图片：<br>算信息化，但还不算数字化。</p>
+      <div class="d-chips" data-anim>
+        <span class="d-chip"><i data-lucide="x"></i>查起来很慢</span>
+        <span class="d-chip"><i data-lucide="x"></i>没法直接算</span>
+      </div>
+      <div class="callout" data-anim style="font-size:22.4px">
+        想知道这条业务线签了几份合同、一共多少钱？翻图片很难算出来。
+      </div>
+    </div>
+    <div data-anim style="display:flex;flex-direction:column;align-items:center;gap:14.4px">
+      <svg class="d-svg" viewBox="0 0 540 360" role="img" aria-label="把纸质合同扫描成一堆图片，形成难以检索的经营相册">
+        <!-- 扫描仪线框 -->
+        <rect x="145" y="12" width="250" height="48" fill="none" stroke="currentColor" stroke-width="1.8"/>
+        <line x1="165" y1="48" x2="375" y2="48" stroke="currentColor" stroke-width="3"/>
+        <path d="M265 12l15-10h70" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".45"/>
+        <text x="270" y="39" text-anchor="middle" class="t-mid">全部扫描成图片</text>
+        <!-- 向下箭头 -->
+        <path d="M270 62v30M261 84l9 9 9-9" fill="none" stroke="currentColor" stroke-width="1.8"/>
+        <!-- 相册外框 -->
+        <rect x="16" y="102" width="508" height="248" fill="rgba(241,243,245,.04)" stroke="currentColor" stroke-opacity=".45" stroke-width="1.5"/>
+        <text x="36" y="133" class="t-serif" style="font-size:21px">电脑里存下的合同图片</text>
+        <!-- 3x3 图片页 -->
+        <g fill="none" stroke="currentColor">
+          <g opacity=".85"><rect x="38" y="150" width="144" height="56" stroke-width="1.2" opacity=".5"/><path d="M52 166h92M52 178h112M52 190h74" stroke-opacity=".32" stroke-width="3"/></g>
+          <g opacity=".85"><rect x="198" y="150" width="144" height="56" stroke-width="1.2" opacity=".5"/><path d="M212 166h112M212 178h84M212 190h104" stroke-opacity=".32" stroke-width="3"/></g>
+          <g opacity=".85"><rect x="358" y="150" width="144" height="56" stroke-width="1.2" opacity=".5"/><path d="M372 166h88M372 178h110M372 190h96" stroke-opacity=".32" stroke-width="3"/></g>
+          <g opacity=".85"><rect x="38" y="216" width="144" height="56" stroke-width="1.2" opacity=".5"/><path d="M52 232h106M52 244h80M52 256h114" stroke-opacity=".32" stroke-width="3"/></g>
+          <g opacity=".85"><rect x="198" y="216" width="144" height="56" stroke-width="1.2" opacity=".5"/><path d="M212 232h92M212 244h114M212 256h78" stroke-opacity=".32" stroke-width="3"/></g>
+          <g opacity=".85"><rect x="358" y="216" width="144" height="56" stroke-width="1.2" opacity=".5"/><path d="M372 232h100M372 244h76M372 256h110" stroke-opacity=".32" stroke-width="3"/></g>
+          <g opacity=".85"><rect x="38" y="282" width="144" height="56" stroke-width="1.2" opacity=".5"/><path d="M52 298h114M52 310h88M52 322h92" stroke-opacity=".32" stroke-width="3"/></g>
+          <g opacity=".85"><rect x="198" y="282" width="144" height="56" stroke-width="1.2" opacity=".5"/><path d="M212 298h78M212 310h110M212 322h96" stroke-opacity=".32" stroke-width="3"/></g>
+          <g opacity=".85"><rect x="358" y="282" width="144" height="56" stroke-width="1.2" opacity=".5"/><path d="M372 298h104M372 310h92M372 322h80" stroke-opacity=".32" stroke-width="3"/></g>
+        </g>
+        <!-- 放大镜压在相册上 -->
+        <circle cx="270" cy="226" r="48" fill="var(--bg)" stroke="currentColor" stroke-width="2.5"/>
+        <path d="M306 262l30 30" stroke="currentColor" stroke-width="6" stroke-linecap="square"/>
+        <text x="270" y="239" text-anchor="middle" class="t-serif" style="font-size:36px">？</text>
+      </svg>
+    </div>
+  </div>
+  <div class="foot"><div>扫进电脑只是图片 · 难查难算就还没数字化</div><div>信息化 ≠ 数字化</div></div>
+  <template class="notes"></template>
+  </div>
+</section>
+
+<section class="slide light">
+  <div class="stage">
+  <div class="chrome"><div>第二部分 · 信息化与数字化</div><div>13 / 26</div></div>
+  <div class="frame">
+    <div class="d-head">
+      <div class="kicker" data-anim>为什么大家离不开 Excel 表</div>
+      <h2 class="d-page-title" data-anim>填表，就是把零散生意写清楚</h2>
+    </div>
+    <div class="d-body" style="margin-top:18px">
+      <div style="display:flex;align-items:center;gap:28.8px;width:100%" data-anim>
+        <!-- 非结构化碎片 -->
+        <div style="flex:1;display:flex;flex-direction:column;gap:14.4px;align-items:flex-start">
+          <div class="d-tag" style="margin-bottom:3.6px">平时零散的记录</div>
+          <div class="d-bubble faint" style="transform:rotate(-2.5deg);font-size:19.2px;padding:9.9px 17.6px;white-space:nowrap">微信里「还是老价格」</div>
+          <div class="d-bubble faint" style="transform:rotate(1.8deg);margin-left:19.2px;font-size:19.2px;padding:9.9px 17.6px;white-space:nowrap">一张纸质发票</div>
+          <div class="d-bubble faint" style="transform:rotate(-1.2deg);margin-left:6.4px;font-size:19.2px;padding:9.9px 17.6px;white-space:nowrap">合同里的一段条款</div>
+          <div class="d-bubble faint" style="transform:rotate(2deg);margin-left:25.6px;font-size:19.2px;padding:9.9px 17.6px;white-space:nowrap">一次口头成交</div>
+        </div>
+        <!-- 漏斗箭头 -->
+        <div style="flex:1.05;display:flex;flex-direction:column;align-items:center;gap:10.8px">
+          <span class="d-chip solid">定好记哪几列</span>
+          <span class="d-chip">每行记一笔</span>
+          <svg viewBox="0 0 200 40" style="width:100%;height:30px" aria-hidden="true"><path d="M4 20h184M174 11l14 9-14 9" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+        </div>
+        <!-- 二维表 -->
+        <div style="flex:1.55;display:flex;flex-direction:column;gap:12.6px">
+          <div class="d-tag">规范的表格</div>
+          <div class="d-table">
+            <div class="d-tr hd"><div>客户</div><div>产品</div><div>成交金额</div></div>
+            <div class="d-tr"><div>客户 A</div><div>产品甲</div><div class="num">12,000</div></div>
+            <div class="d-tr"><div>客户 B</div><div>产品乙</div><div class="num">8,000</div></div>
+            <div class="d-tr"><div>客户 A</div><div>产品甲</div><div class="num">12,000</div></div>
+          </div>
+          <div class="d-chips" style="justify-content:flex-end">
+            <span class="d-chip soft"><i data-lucide="calculator"></i>统计汇总</span>
+            <span class="d-chip soft"><i data-lucide="layers"></i>批量处理</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div style="background:var(--ink);color:var(--paper);padding:19.8px 32px;font-family:var(--serif-zh);font-weight:700;font-size:33.6px;line-height:1.35;text-align:center;flex:0 0 auto" data-anim>
+      能被统计、能拿来分析的信息越多，数字化就做得越到位
+    </div>
+  </div>
+  <div class="foot"><div>把零散的日常信息按统一格式记下来，才能汇总</div><div>Excel 与统一格式</div></div>
+  <template class="notes"></template>
+  </div>
+</section>
+
+<section class="slide dark">
+  <div class="stage">
+  <div class="chrome"><div>第二部分 · 信息化与数字化</div><div>14 / 26</div></div>
+  <div class="frame">
+    <div class="d-head"><h2 class="d-page-title" data-anim>把「卖了多少」和「怎么卖的」对上</h2></div>
+    <div class="d-body" style="margin-top:10px">
+      <div style="display:grid;grid-template-columns:1fr auto 1fr;gap:34px;align-items:center;width:100%" data-anim>
+        <div style="border-top:2px solid var(--fg);padding-top:20px">
+          <div class="d-tag">最后的结果</div>
+          <div class="d-title-lg" style="margin:10px 0 18px;font-size:40px">销售额和复购</div>
+          <div class="d-chips"><span class="d-chip solid">销售额</span><span class="d-chip">成交客户数</span><span class="d-chip">复购</span></div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:8px;padding-top:16px">
+          <svg width="120" height="52" viewBox="0 0 120 52" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 16h100M98 7l10 9-10 9M112 36H12M22 27l-10 9 10 9"/></svg>
+          <span class="d-tag">靠过程记录对上</span>
+        </div>
+        <div style="border-top:2px solid var(--fg);padding-top:20px">
+          <div class="d-tag">中间的过程</div>
+          <div class="d-title-lg" style="margin:10px 0 18px;font-size:40px">怎么卖出去的</div>
+          <div class="d-chips"><span class="d-chip">卖给谁</span><span class="d-chip">卖什么</span><span class="d-chip">跟了几次</span><span class="d-chip">谁常买</span></div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:36px;margin-top:38px;padding-top:28px;border-top:1px solid rgba(var(--fg-rgb),.3)" data-anim>
+        <div>
+          <div class="d-title" style="font-size:32px">事前 · 拿主意</div>
+          <div class="d-sub" style="font-size:20px;margin-top:8px">下周重点联系谁？哪个方向值得多做？</div>
+        </div>
+        <div>
+          <div class="d-title" style="font-size:32px">事中 · 看进展</div>
+          <div class="d-sub" style="font-size:20px;margin-top:8px">客户跟到哪一步？项目交付卡在哪里？</div>
+        </div>
+        <div>
+          <div class="d-title" style="font-size:32px">事后 · 复盘</div>
+          <div class="d-sub" style="font-size:20px;margin-top:8px">这段时间卖了多少？哪些老客户又买了？</div>
+        </div>
+      </div>
+    </div>
+    <div class="d-take center" data-anim>
+      <span style="font-size:28px">先把「我想在事前、事后看什么数字」想清楚，后面的系统才知道该记什么</span>
+    </div>
+  </div>
+  <div class="foot"><div>经营结果与经营过程连起来，才知道钱是怎么赚的</div><div>目的 ①</div></div>
+  <template class="notes"></template>
+  </div>
+</section>
+
+<section class="slide light">
+  <div class="stage">
+  <div class="chrome"><div>第二部分 · 信息化与数字化</div><div>15 / 26</div></div>
+  <div class="frame">
+    <div class="d-head">
+      <div class="kicker" data-anim>目的之二 · 事前、事中、事后都有数可依</div>
+      <h2 class="d-page-title" style="font-size:60px" data-anim>做信息化和数字化，是为了把这三件事做好</h2>
+    </div>
+    <div class="d-body" style="margin-top:12px">
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:28px;width:100%">
+        <div class="d-node" data-anim style="padding:30px 28px;gap:16px;border-top:4px solid var(--fg)">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <span class="d-tag">01 · 事前</span>
+            <i data-lucide="compass" style="width:30px;height:30px"></i>
+          </div>
+          <div class="d-title-lg" style="font-size:36px;line-height:1.25">做决定有依据</div>
+          <div class="d-sub" style="font-size:20px;line-height:1.55">下个月重点推什么、重点跟谁谈、<br>先看数据再拍板，少凭感觉赌。</div>
+        </div>
+        <div class="d-node" data-anim style="padding:30px 28px;gap:16px;border-top:4px solid var(--fg)">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <span class="d-tag">02 · 事中</span>
+            <i data-lucide="eye" style="width:30px;height:30px"></i>
+          </div>
+          <div class="d-title-lg" style="font-size:34px;line-height:1.25">过程看得见、管得住</div>
+          <div class="d-sub" style="font-size:20px;line-height:1.55">销售、交付、项目卡在哪，<br>不用等月底才发现问题。</div>
+        </div>
+        <div class="d-node solid" data-anim style="padding:30px 28px;gap:16px">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <span class="d-tag" style="color:var(--bg)">03 · 事后</span>
+            <i data-lucide="refresh-cw" style="width:30px;height:30px;color:var(--bg)"></i>
+          </div>
+          <div class="d-title-lg" style="font-size:36px;line-height:1.25;color:var(--bg)">复盘不靠回忆</div>
+          <div class="d-sub" style="font-size:20px;line-height:1.55;color:var(--bg);opacity:.9">哪里做成了、哪里出了偏差，<br>有数字核对，经验留得下。</div>
+        </div>
+      </div>
+    </div>
+    <div data-anim style="margin-top:28px;background:var(--fg);color:var(--bg);padding:24px 30px;text-align:center;font-family:var(--serif-zh);font-weight:700;font-size:29px;line-height:1.35">
+      事前有依据、事中有反馈、事后有复盘——运营效率、准确度和成功率自然就上来了
+    </div>
+  </div>
+  <div class="foot"><div>目的落点：事前决策 · 事中监控 · 事后复盘 → 效率与准确度</div><div>目的 ②</div></div>
+  <template class="notes"></template>
+  </div>
+</section>
+
+<section class="slide dark">
+  <div class="stage">
+  <div class="chrome"><div>第二部分 · 信息化与数字化</div><div>16 / 26</div></div>
+  <div class="frame"><div class="d-head">
+  <div class="kicker" data-anim>但说句实在话，现状并不理想</div>
+  <h2 class="d-page-title" data-anim>绝大多数企业，数字化都不行</h2>
+</div>
+<div class="d-body" style="margin-top:12px">
+  <div style="display:grid;grid-template-columns:3.5fr 8.5fr;gap:28px;align-items:stretch;width:100%">
+    <div style="display:flex;flex-direction:column;gap:18px" data-anim>
+      <div class="d-node solid" style="padding:22px 24px;gap:10px">
+        <div class="d-tag" style="color:var(--bg)">极少数做得好</div>
+        <div class="d-title" style="font-size:27px;color:var(--bg);line-height:1.3">互联网等科技公司</div>
+        <div class="d-sub" style="font-size:19px;color:var(--bg);opacity:.88;line-height:1.45">业务从第一天就在系统里做，数据能力自然建立</div>
+      </div>
+      <div class="d-node" style="flex:1;padding:22px 24px;gap:14px;justify-content:space-between">
+        <div class="d-tag">绝大多数卡在后面这些原因</div>
+        <div class="d-sub" style="font-size:20px;line-height:1.5;color:var(--fg)">衣食住行等传统行业、制造业普遍不太理想；<br><strong style="color:var(--fg)">金融</strong>看着系统多，但历史太长、老系统包袱重，怕担风险不敢改。</div>
+        <div class="d-chips" style="gap:10px">
+          <span class="d-chip" style="font-size:18px;padding:8px 14px">传统服务业</span>
+          <span class="d-chip" style="font-size:18px;padding:8px 14px">制造业</span>
+          <span class="d-chip solid" style="font-size:18px;padding:8px 14px">金融也如此</span>
+        </div>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px 22px;width:100%">
+      <div class="d-node" data-anim style="padding:24px 26px;gap:14px;border-top:4px solid var(--fg)">
+        <div style="display:flex;align-items:center;gap:12px"><i data-lucide="puzzle" style="width:28px;height:28px"></i><div class="d-title-lg" style="font-size:34px">业务不完整</div></div>
+        <div class="d-sub" style="font-size:20px;line-height:1.5">系统只覆盖了业务的一段，<br>很多关键环节还在系统外。</div>
+      </div>
+      <div class="d-node" data-anim style="padding:24px 26px;gap:14px;border-top:4px solid var(--fg)">
+        <div style="display:flex;align-items:center;gap:12px"><i data-lucide="layers" style="width:28px;height:28px"></i><div class="d-title-lg" style="font-size:34px">系统建设分散</div></div>
+        <div class="d-sub" style="font-size:20px;line-height:1.5">财务、客户、审批各建一套，<br>数据分散、口径定义还不统一。</div>
+      </div>
+      <div class="d-node" data-anim style="padding:24px 26px;gap:14px;border-top:4px solid var(--fg)">
+        <div style="display:flex;align-items:center;gap:12px"><i data-lucide="clock" style="width:28px;height:28px"></i><div class="d-title-lg" style="font-size:34px">周期不同步</div></div>
+        <div class="d-sub" style="font-size:20px;line-height:1.5">各系统更新时点不一样，<br>改版速度也跟不上业务变化。</div>
+      </div>
+      <div class="d-node solid" data-anim style="padding:24px 26px;gap:14px">
+        <div style="display:flex;align-items:center;gap:12px"><i data-lucide="wallet" style="width:28px;height:28px;color:var(--bg)"></i><div class="d-title-lg" style="font-size:34px;color:var(--bg)">信息化成本高</div></div>
+        <div class="d-sub" style="font-size:20px;line-height:1.5;color:var(--bg);opacity:.92">整合与定制投入大，<br>最后往往只维持最基本记录。</div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="d-take center" data-anim>
+  <span style="font-size:26px">业务没连全、系统分散、周期不同步、投入又高——所以大多企业停在基本记录</span>
+</div></div>
+  <div class="foot"><div>传统 / 制造 / 金融现状 · 四个共性原因</div><div>现状与原因</div></div>
+  <template class="notes"></template>
+  </div>
+</section>
+
+<section class="slide light">
+  <div class="stage">
+  <div class="chrome"><div>第二部分 · 信息化与数字化</div><div>17 / 26</div></div>
+  <div class="frame">
+    <div class="d-head"><h2 class="d-page-title" data-anim>过去老板随口一句话，技术很难一次做对</h2></div>
+    <div class="d-body" style="margin-top:12px">
+      <div style="display:flex;align-items:center;gap:20px;width:100%" data-anim>
+        <div class="d-node soft" style="flex:1;padding:24px 24px;gap:10px">
+          <div class="d-tag">老板说</div>
+          <div class="d-title" style="font-size:28px">「先把客户记下来」</div>
+        </div>
+        <span style="font-size:30px">→</span>
+        <div class="d-node soft" style="flex:1;padding:24px 24px;gap:10px">
+          <div class="d-tag">团队平时只记这几样</div>
+          <div class="d-chips"><span class="d-chip">姓名</span><span class="d-chip">电话</span><span class="d-chip">微信</span></div>
+        </div>
+        <span style="font-size:30px">→</span>
+        <div class="d-node" style="flex:1.25;padding:24px 24px;gap:12px;border-width:2px">
+          <div class="d-tag">老板要分析时傻眼了</div>
+          <div class="d-title" style="font-size:27px">「哪些客户 30 天没跟进了？」</div>
+          <div class="d-sub" style="font-size:19px">表里根本没记「最近跟进时间」</div>
+        </div>
+      </div>
+      <div style="margin-top:30px;padding:28px 34px;background:var(--fg);color:var(--bg);text-align:center;font-family:var(--serif-zh);font-weight:700;font-size:40px;line-height:1.3" data-anim>
+        成交的时候用不上，想分析的时候又想要。
+      </div>
+      <div class="d-sub" style="text-align:center;margin-top:18px;font-size:20px" data-anim>
+        成交不需要的信息，不能硬逼客户填；但不提前留好栏目，要用时一定没有。
+      </div>
+    </div>
+  </div>
+  <div class="foot"><div>成交和分析需要的信息不一样 · 得提前设计栏目</div><div>卡点 ①</div></div>
+  <template class="notes"></template>
+  </div>
+</section>
+
+<section class="slide dark">
+  <div class="stage">
+  <div class="chrome"><div>第二部分 · 信息化与数字化</div><div>18 / 26</div></div>
+  <div class="frame">
+    <div class="d-head"><h2 class="d-page-title" data-anim>我就想现在看一眼。</h2></div>
+    <div class="d-body" style="margin-top:14px">
+      <div style="display:grid;grid-template-columns:1.12fr 1fr .92fr;gap:28px;width:100%">
+        <div class="d-panel" data-anim>
+          <div class="d-tag">第一步 · 老板提要求</div>
+          <div class="d-bubble faint" style="font-size:22px">「按年龄、地区、行业统计客户。」</div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:9.6px;margin-top:3.6px">
+            <div style="border:1px solid rgba(var(--fg-rgb),.28);padding:9px 9.6px">
+              <div style="font-family:var(--sans-zh);font-size:19px;font-weight:600;margin-bottom:5.4px">年龄</div>
+              <div class="d-minibars" style="height:58.5px;gap:4px"><i style="height:50%"></i><i style="height:90%"></i><i style="height:70%"></i></div>
+            </div>
+            <div style="border:1px solid rgba(var(--fg-rgb),.28);padding:9px 9.6px">
+              <div style="font-family:var(--sans-zh);font-size:19px;font-weight:600;margin-bottom:5.4px">行业</div>
+              <div class="d-minibars" style="height:58.5px;gap:4px"><i style="height:80%"></i><i style="height:45%"></i><i style="height:65%"></i></div>
+            </div>
+            <div style="border:1px solid rgba(var(--fg-rgb),.28);padding:9px 9.6px">
+              <div style="font-family:var(--sans-zh);font-size:19px;font-weight:600;margin-bottom:5.4px">地区</div>
+              <div class="d-minibars" style="height:58.5px;gap:4px"><i style="height:60%"></i><i style="height:100%"></i><i style="height:35%"></i></div>
+            </div>
+          </div>
+          <div class="d-sub" style="font-size:19px">做好三张固定图表，摆在网页里</div>
+        </div>
+        <div class="d-panel" data-anim style="border-top-width:3px">
+          <div class="d-tag">第二步 · 老板追问一句</div>
+          <div class="d-bubble solid" style="font-size:22px">「杭州 18～25 岁的客户有多少？」</div>
+          <svg class="d-svg" viewBox="0 0 450 202" style="margin-top:1.8px" role="img" aria-label="杭州与18到25岁两个维度的交叉组合">
+            <circle cx="168" cy="82" r="70" fill="rgba(var(--fg-rgb),.05)" stroke="currentColor" stroke-width="2"/>
+            <circle cx="282" cy="82" r="70" fill="rgba(var(--fg-rgb),.05)" stroke="currentColor" stroke-width="2"/>
+            <path d="M225 41.4 A 70 70 0 0 1 225 122.6 A 70 70 0 0 1 225 41.4 Z" fill="currentColor"/>
+            <text x="136" y="89" text-anchor="middle" class="t-mid" style="font-weight:700">杭州</text>
+            <text x="314" y="89" text-anchor="middle" class="t-mid" style="font-weight:700">18–25</text>
+            <text x="225" y="186" text-anchor="middle" class="t-sm" style="font-size:18px;opacity:.78">两个条件一起算，原报表没做</text>
+          </svg>
+        </div>
+        <div class="d-panel" data-anim>
+          <div class="d-tag">第三步 · 技术的答复</div>
+          <div style="padding:12px 0">
+            <div style="font-family:var(--serif-zh);font-weight:700;font-size:60px;line-height:1.1">下个月</div>
+            <div class="d-sub" style="margin-top:10px;font-size:20px">「得排期，下个版本才能加。」</div>
+          </div>
+          <div class="d-bubble solid" style="font-size:22px">「我就现在看一眼！」</div>
+          <div class="d-sub" style="font-size:19px">做好的页面固定，临时改不了</div>
+        </div>
+      </div>
+    </div>
+    <div class="d-take" data-anim>
+      <div class="d-chips">
+        <span class="d-chip">提前想不到所有问法</span>
+        <span class="d-chip">全做出来得一年</span>
+      </div>
+      <span style="font-size:26px">想看的数字，总是等不来</span>
+    </div>
+  </div>
+  <div class="foot"><div>界面做出来就是固定的 · 临时组合问题答不上来</div><div>卡点 ②</div></div>
+  <template class="notes"></template>
+  </div>
+</section>
+
+<section class="slide light">
+  <div class="stage">
+  <div class="chrome"><div>第二部分 · 信息化与数字化</div><div>19 / 26</div></div>
+  <div class="frame">
+    <div class="d-head"><h2 class="d-page-title" data-anim>系统买回来了，数据为什么还是空的、乱的？</h2></div>
+    <div class="d-body" style="margin-top:10px">
+      <div class="d-grid-2" style="align-items:start;gap:56px">
+        <div class="d-faint" data-anim style="display:flex;flex-direction:column;align-items:center;border-top:2px dashed var(--fg);padding-top:16px">
+          <div class="d-tag" style="margin-bottom:8px">没人愿意天天填的做法</div>
+          <svg class="d-svg" viewBox="0 0 500 320" style="max-width:480px" role="img" aria-label="不健康的循环：平时没记，临时要看数，全员去补问，客户嫌麻烦">
+            <g fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="5 5">
+              <rect x="160" y="14" width="180" height="50" fill="var(--bg)"/><text x="250" y="45" text-anchor="middle" class="t-mid" style="font-size:20px" stroke="none">平时没人填</text>
+              <rect x="350" y="121" width="140" height="50" fill="var(--bg)"/><text x="420" y="152" text-anchor="middle" class="t-mid" style="font-size:19px" stroke="none">临时要看数</text>
+              <rect x="160" y="256" width="180" height="50" fill="var(--bg)"/><text x="250" y="287" text-anchor="middle" class="t-mid" style="font-size:20px" stroke="none">全员去补问</text>
+              <rect x="10" y="121" width="140" height="50" fill="var(--bg)"/><text x="80" y="152" text-anchor="middle" class="t-mid" style="font-size:19px" stroke="none">大家嫌麻烦</text>
+            </g>
+            <g fill="none" stroke="currentColor" stroke-width="1.7" stroke-opacity=".75">
+              <path d="M340 39H420V117M412 109l8 8 8-8"/>
+              <path d="M420 171v110h-76M352 273l-8 8 8 8"/>
+              <path d="M160 281H80V175M72 183l8-8 8 8"/>
+              <path d="M80 121V39h76M148 31l8 8-8 8"/>
+            </g>
+            <text x="250" y="146" text-anchor="middle" class="t-serif" style="font-size:24px">临时凑数</text>
+            <text x="250" y="176" text-anchor="middle" class="t-sm" style="font-size:18px;opacity:.75">不准 · 不全</text>
+          </svg>
+        </div>
+        <div data-anim style="display:flex;flex-direction:column;align-items:center;border-top:3px solid var(--fg);padding-top:16px">
+          <div class="d-tag" style="margin-bottom:8px">顺着日常顺手记的做法</div>
+          <svg class="d-svg" viewBox="0 0 500 320" style="max-width:480px" role="img" aria-label="健康的循环：干活时顺手记，自动存进表里，要用时直接查，不用再找人问">
+            <g fill="none" stroke="currentColor" stroke-width="1.8">
+              <rect x="160" y="14" width="180" height="50" fill="var(--bg)"/><text x="250" y="45" text-anchor="middle" class="t-mid" style="font-size:20px" stroke="none">干活顺手说</text>
+              <rect x="350" y="121" width="140" height="50" fill="var(--bg)"/><text x="420" y="152" text-anchor="middle" class="t-mid" style="font-size:19px" stroke="none">自动存进表</text>
+              <rect x="160" y="256" width="180" height="50" fill="var(--bg)"/><text x="250" y="287" text-anchor="middle" class="t-mid" style="font-size:20px" stroke="none">要用时直接查</text>
+              <rect x="10" y="121" width="140" height="50" fill="var(--bg)"/><text x="80" y="152" text-anchor="middle" class="t-mid" style="font-size:19px" stroke="none">不用找人问</text>
+            </g>
+            <g fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M340 39H420V117M412 109l8 8 8-8"/>
+              <path d="M420 171v110h-76M352 273l-8 8 8 8"/>
+              <path d="M160 281H80V175M72 183l8-8 8 8"/>
+              <path d="M80 121V39h76M148 31l8 8-8 8"/>
+            </g>
+            <rect x="164" y="110" width="172" height="76" fill="currentColor"/>
+            <text x="250" y="143" text-anchor="middle" style="font-size:24px;font-family:var(--serif-zh);font-weight:700;fill:var(--bg)">顺手就记</text>
+            <text x="250" y="170" text-anchor="middle" style="font-size:18px;font-family:var(--sans-zh);fill:var(--bg);opacity:.88">不额外添活</text>
+          </svg>
+        </div>
+      </div>
+    </div>
+    <div class="d-take center" data-anim>
+      <span style="font-size:27px">运营过程的数据能不能真的落进来，靠的是「记的动作够不够顺」，不是制度喊得多响</span>
+    </div>
+  </div>
+  <div class="foot"><div>数据进不来是记录动作太重 · 顺着日常顺手记才长久</div><div>卡点 ③</div></div>
+  <template class="notes"></template>
+  </div>
+</section>
+
+<section class="slide dark">
+  <div class="stage">
+  <div class="chrome"><div>第三部分 · AI 改变了什么</div><div>20 / 26</div></div>
+  <div class="frame">
+    <div class="d-head">
+      <div class="kicker" data-anim>更深一层的变化，发生在人和软件打交道的方式上</div>
+      <h2 class="d-page-title" style="font-size:55px" data-anim>AI 改变的不只是快，而是改变了软件交互的形态</h2>
+    </div>
+    <div class="d-body" style="margin-top:12px">
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:28px;width:100%">
+        <div class="d-node solid" data-anim style="padding:32px 28px;gap:18px">
+          <div style="display:flex;justify-content:space-between;align-items:center"><span class="d-tag" style="color:var(--bg)">01</span><i data-lucide="message-square" style="width:30px;height:30px"></i></div>
+          <div class="d-title-lg" style="font-size:35px;line-height:1.25;color:var(--bg)">入口变成对话框</div>
+          <div class="d-sub" style="font-size:20px;line-height:1.55;color:var(--bg);opacity:.9">过去要学菜单、找按钮、记位置；<br>现在打开电脑上的 AI 助手，<br>打字说要查什么、记什么就行</div>
+        </div>
+        <div class="d-node" data-anim style="padding:32px 28px;gap:18px">
+          <div style="display:flex;justify-content:space-between;align-items:center"><span class="d-tag">02</span><i data-lucide="sparkles" style="width:30px;height:30px"></i></div>
+          <div class="d-title-lg" style="font-size:33px;line-height:1.25">结果跟着问题当场出</div>
+          <div class="d-sub" style="font-size:20px;line-height:1.55">不再是固定的几张报表——<br>你临时换个条件、换个问法，<br>AI 按当下的问题查数给结果</div>
+        </div>
+        <div class="d-node" data-anim style="padding:32px 28px;gap:18px">
+          <div style="display:flex;justify-content:space-between;align-items:center"><span class="d-tag">03</span><i data-lucide="layers" style="width:30px;height:30px"></i></div>
+          <div class="d-title-lg" style="font-size:33px;line-height:1.25">一个助手串起多套系统</div>
+          <div class="d-sub" style="font-size:20px;line-height:1.55">查客户、问销售额、看项目进展，<br>都在同一个对话窗口里问，<br>不用来回切换不同后台</div>
+        </div>
+      </div>
+      <div class="d-take center" data-anim style="margin-top:34px">
+        <span style="font-size:28px">过去是人去适应软件的按钮，现在变成软件听懂人说的话</span>
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>对话框入口 · 按需出结果 · 一个助手连多系统</div>
+    <div>交互形态</div>
+  </div>
+  <template class="notes"></template>
+  </div>
+</section>
+
+<section class="slide light">
+  <div class="stage">
+  <div class="chrome">
+    <div>第三部分 · 老板的角色</div>
+    <div>21 / 26</div>
+  </div>
+  <div class="frame">
+    <div class="d-head"><h2 class="d-page-title" style="font-size:55px" data-anim>大部分技术门槛下来了，但这三件事必须老板拍板</h2></div>
+    <div class="d-body" style="margin-top:12px">
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:26px;width:100%"><div class="d-node" data-anim style="padding:28px 28px;gap:14px;border-top:4px solid var(--fg)"><div class="d-tag" style="font-size:18px">01 · 老板拍板</div><div class="d-title-lg" style="font-size:34px;line-height:1.25">事前事后看什么数</div><div class="d-mid" style="font-size:23px">你想在什么时间知道什么？</div><div class="d-sub" style="font-size:20px;line-height:1.55">月初看销售额和复购，<br>季末看哪类产品值得做。</div></div><div class="d-node" data-anim style="padding:28px 28px;gap:14px;border-top:4px solid var(--fg)"><div class="d-tag" style="font-size:18px">02 · 老板拍板</div><div class="d-title-lg" style="font-size:34px;line-height:1.25">过程数据怎么落进来</div><div class="d-mid" style="font-size:23px">团队每天在哪里干活？</div><div class="d-sub" style="font-size:20px;line-height:1.55">客户在私聊、项目在群聊、<br>交付在线下——顺着动作去记。</div></div><div class="d-node" data-anim style="padding:28px 28px;gap:14px;border-top:4px solid var(--fg)"><div class="d-tag" style="font-size:18px">03 · 老板拍板</div><div class="d-title-lg" style="font-size:34px;line-height:1.25">什么重要先做什么</div><div class="d-mid" style="font-size:23px">小团队人手有限，先抓重点</div><div class="d-sub" style="font-size:20px;line-height:1.55">先把客户和成交做透，<br>跑顺了再往下一块扩。</div></div></div>
+    </div>
+    <div data-anim style="margin-top:30px;background:var(--fg);color:var(--bg);padding:26px 30px;text-align:center;font-family:var(--serif-zh);font-weight:700;font-size:34px;line-height:1.3">
+      老板把这三件事想清楚，剩下的实现会很快、很轻
+    </div>
+  </div>
+  <div class="foot">
+    <div>事前事后分析诉求 · 过程数据怎么落进来 · 先做哪块</div>
+    <div>老板拍板</div>
+  </div>
+  <template class="notes"></template>
+  </div>
+</section>
+
+<section class="slide dark">
+  <div class="stage">
+  <div class="chrome">
+    <div>第四部分 · 技术架构</div>
+    <div>22 / 26</div>
+  </div>
+  <div class="frame">
+    <div class="d-head"><h2 class="d-page-title" data-anim>把数据备好，交给 AI</h2></div>
+    <div class="d-body" style="margin-top:10px;align-items:center">
+      <div style="width:100%;max-width:1240px;display:flex;flex-direction:column;align-items:center">
+        <div class="d-band" data-anim>
+          <div class="bl"><i data-lucide="message-square" class="ico-md"></i><span>AI 对话窗口</span></div>
+          <div class="d-sub" style="font-size:21px;color:var(--fg);opacity:.88">大家平时打字提问、下指令，不用学复杂后台</div>
+        </div>
+        <svg width="32" height="26" viewBox="0 0 32 26" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M16 2v22M10 8l6-6 6 6M10 18l6 6 6-6"/></svg>
+        <div class="d-band solid" data-anim>
+          <div class="bl"><i data-lucide="plug" class="ico-md"></i><span>标准接口</span></div>
+          <div class="d-sub" style="font-size:21px;color:var(--bg);opacity:.92">让 AI 能按规矩查数据、写数据的连接方式</div>
+        </div>
+        <svg width="32" height="26" viewBox="0 0 32 26" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M16 2v22M10 8l6-6 6 6M10 18l6 6 6-6"/></svg>
+        <div class="d-band base" data-anim style="border-color:var(--fg)">
+          <div class="bl"><i data-lucide="database" class="ico-md"></i><span>设计清楚的数据库</span></div>
+          <div class="d-sub" style="font-size:21px;color:var(--fg);opacity:.88">集中存数据的地方 · 提前想好要记哪些项</div>
+        </div>
+      </div>
+    </div>
+    <div class="d-take center" data-anim>
+      <span>底层结构就这么朴素：数据存清楚，接口连通畅，入口交给 AI 对话</span>
+    </div>
+  </div>
+  <div class="foot">
+    <div>对话窗口 · 标准接口 · 数据库</div>
+    <div>轻量结构</div>
+  </div>
+  <template class="notes"></template>
+  </div>
+</section>
+
+<section class="slide light">
+  <div class="stage">
+  <div class="chrome">
+    <div>第四部分 · 协作方式</div>
+    <div>23 / 26</div>
+  </div>
+  <div class="frame">
+    <div class="d-head"><h2 class="d-page-title" data-anim>一套系统跑起来，各方怎么配合</h2></div>
+    <div class="d-body" style="margin-top:14px">
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:24px;width:100%"><div class="d-node " data-anim style="padding:28px 24px;gap:16px">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <i data-lucide="compass" style="width:32px;height:32px"></i>
+        <span class="d-tag" style="">01</span>
+      </div>
+      <div class="d-title" style="font-size:29px;line-height:1.25;">老板 / 负责人</div>
+      <div class="d-sub" style="font-size:19px;line-height:1.5;">想清楚要什么、分析什么、先做什么；拍板规则</div>
+    </div><div class="d-node solid" data-anim style="padding:28px 24px;gap:16px">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <i data-lucide="puzzle" style="width:32px;height:32px"></i>
+        <span class="d-tag" style="color:var(--bg)">02</span>
+      </div>
+      <div class="d-title" style="font-size:27px;line-height:1.25;color:var(--bg)">外部的技术力量</div>
+      <div class="d-sub" style="font-size:19px;line-height:1.5;color:var(--bg);opacity:.9">负责系统的设计、搭建与按需调整维护</div>
+    </div><div class="d-node " data-anim style="padding:28px 24px;gap:16px">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <i data-lucide="users" style="width:32px;height:32px"></i>
+        <span class="d-tag" style="">03</span>
+      </div>
+      <div class="d-title" style="font-size:29px;line-height:1.25;">团队每一个人</div>
+      <div class="d-sub" style="font-size:19px;line-height:1.5;">在自己的 AI 助手里顺手记、顺手查，干活即记录</div>
+    </div><div class="d-node " data-anim style="padding:28px 24px;gap:16px">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <i data-lucide="bot" style="width:32px;height:32px"></i>
+        <span class="d-tag" style="">04</span>
+      </div>
+      <div class="d-title" style="font-size:29px;line-height:1.25;">AI 与系统</div>
+      <div class="d-sub" style="font-size:19px;line-height:1.5;">整理资料、汇总数字、提醒风险；关键改动等人确认</div>
+    </div></div>
+    </div>
+    <div class="d-take center" data-anim>
+      <span style="font-size:27px">老板定方向与规则，团队维护日常数据，AI 处理重复工作，系统按需建设维护</span>
+    </div>
+  </div>
+  <div class="foot">
+    <div>老板 · 技术方案伙伴 · 团队 · AI 系统</div>
+    <div>协作分工</div>
+  </div>
+  <template class="notes"></template>
+  </div>
+</section>
+
+<section class="slide dark">
+  <div class="stage">
+  <div class="chrome"><div>第四部分 · 技术架构</div><div>24 / 26</div></div>
+  <div class="frame">
+    <div class="d-head">
+      <div class="kicker" data-anim>背后的连接方式，其实很简单</div>
+      <h2 class="d-page-title" data-anim>服务器存数据，电脑上的 AI 来用</h2>
+    </div>
+    <div class="d-body" style="margin-top:18px">
+      <div style="display:flex;align-items:stretch;gap:0;width:100%">
+        <!-- 01 服务器 -->
+        <div class="d-node" data-anim style="flex:1.05;padding:27px 28.8px;gap:16.2px;justify-content:center;border-width:2px">
+          <div class="d-tag">第一层 · 放数据的地方</div>
+          <div style="display:flex;align-items:center;gap:16px;margin-top:3.6px">
+            <i data-lucide="server" class="ico-lg" style="width:41.6px;height:41.6px"></i>
+            <span class="d-title-lg" style="font-size:44.8px">服务器</span>
+          </div>
+          <div class="d-sub" style="font-size:20px;margin-top:9px">公司的系统和数据集中放在这里</div>
+        </div>
+
+        <!-- 双向箭头 -->
+        <div style="flex:0 0 54.4px;display:flex;align-items:center;justify-content:center" data-anim>
+          <svg width="44" height="56" viewBox="0 0 44 56" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M6 16h32M30 8l8 8-8 8M38 40H6M14 32l-8 8 8 8"/>
+          </svg>
+        </div>
+
+        <!-- 02 HTTP / Key / SKILL -->
+        <div class="d-node solid" data-anim style="flex:1.3;padding:23.4px 28.8px;gap:12.6px;justify-content:center">
+          <div class="d-tag" style="color:var(--bg);opacity:.85">第二层 · 怎么连接</div>
+          <div style="display:flex;flex-direction:column;gap:10.8px;margin-top:5.4px">
+            <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(var(--paper-rgb),.25);padding-bottom:9px">
+              <span style="font-family:var(--mono);font-weight:600;font-size:28px;color:var(--bg)">HTTP</span>
+              <span style="font-family:var(--sans-zh);font-size:18.4px;color:var(--bg);opacity:.85">负责传数据</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(var(--paper-rgb),.25);padding-bottom:9px">
+              <span style="font-family:var(--mono);font-weight:600;font-size:28px;color:var(--bg)">Key</span>
+              <span style="font-family:var(--sans-zh);font-size:18.4px;color:var(--bg);opacity:.85">验证身份的密码</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <span style="font-family:var(--mono);font-weight:600;font-size:28px;color:var(--bg)">SKILL</span>
+              <span style="font-family:var(--sans-zh);font-size:18.4px;color:var(--bg);opacity:.85">教 AI 怎么操作</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 双向箭头 -->
+        <div style="flex:0 0 54.4px;display:flex;align-items:center;justify-content:center" data-anim>
+          <svg width="44" height="56" viewBox="0 0 44 56" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M6 16h32M30 8l8 8-8 8M38 40H6M14 32l-8 8 8 8"/>
+          </svg>
+        </div>
+
+        <!-- 03 用户桌面 Agent -->
+        <div class="d-node" data-anim style="flex:1.2;padding:27px 28.8px;gap:16.2px;justify-content:center;border-width:2px">
+          <div class="d-tag">第三层 · 每个人的电脑</div>
+          <div class="d-title-lg" style="font-size:35.2px">用户桌面 Agent</div><div class="d-sub" style="font-size:18px;margin-top:-5.4px">也就是电脑上装的 AI 助手软件</div>
+          <div style="display:flex;flex-direction:column;gap:10.8px;margin-top:5.4px">
+            <div style="border:1px solid rgba(var(--fg-rgb),.4);padding:10.8px 16px;font-family:var(--mono);font-weight:600;font-size:22.4px;display:flex;justify-content:space-between;align-items:center"><span>WorkBuddy</span><i data-lucide="laptop" style="width:20px;height:20px;opacity:.7"></i></div>
+            <div style="border:1px solid rgba(var(--fg-rgb),.4);padding:10.8px 16px;font-family:var(--mono);font-weight:600;font-size:22.4px;display:flex;justify-content:space-between;align-items:center"><span>Codex</span><i data-lucide="laptop" style="width:20px;height:20px;opacity:.7"></i></div>
+            <div style="border:1px solid rgba(var(--fg-rgb),.4);padding:10.8px 16px;font-family:var(--mono);font-weight:600;font-size:22.4px;display:flex;justify-content:space-between;align-items:center"><span>Antigravity</span><i data-lucide="laptop" style="width:20px;height:20px;opacity:.7"></i></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="d-take center" data-anim>
+      <span>哪一款 AI 助手用得顺手就用哪一款，连的都是同一套公司数据</span>
+    </div>
+  </div>
+  <div class="foot"><div>服务器 → HTTP / Key / SKILL → 用户桌面 Agent</div><div>连接架构</div></div>
+  <template class="notes"></template>
+
+  </div>
+</section>
+
+<section class="slide light">
+  <div class="stage">
+  <div class="chrome"><div>第四部分 · 数据备份</div><div>25 / 26</div></div>
+  <div class="frame" style="justify-content:center;padding-top:4.5px">
+    <div class="kicker" data-anim>最后还有一件不能省的小事：备份</div>
+    <blockquote class="d-quote-h" style="font-size:66.4px;line-height:1.3;max-width:1408px">
+      <span data-anim="line" style="display:block">机器会坏。</span>
+      <span data-anim="line" style="display:block">买了云服务器，不等于买了备份。</span>
+    </blockquote>
+
+    <div style="display:grid;grid-template-columns:1fr 1.25fr;gap:41.6px;margin-top:40.5px;width:100%" data-anim>
+      <!-- 个人备份 -->
+      <div class="d-node soft" style="padding:19.8px 25.6px;gap:14.4px">
+        <div class="d-tag">自己电脑上的重要文件</div>
+        <div style="display:flex;align-items:center;gap:12.8px">
+          <span class="d-chip">电脑里的资料</span><span>→</span><span class="d-chip solid">存一份到网盘</span>
+        </div>
+        <div style="font-family:var(--mono);font-size:18px;letter-spacing:.05em;opacity:.78">OneDrive · iCloud · Google Drive</div>
+      </div>
+      <!-- 公司系统备份架构 -->
+      <div class="d-node" style="padding:19.8px 25.6px;gap:12.6px;border-width:2px">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <span class="d-tag">公司的客户和业务数据</span>
+          <span style="font-family:var(--sans-zh);font-size:18px;font-weight:600;opacity:.85">云厂商不会自动帮你备份数据</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:16px">
+          <div style="border:1.5px solid var(--fg);padding:12.6px 16px;font-family:var(--sans-zh);font-weight:600;font-size:18.4px">服务器上的数据</div>
+          <svg viewBox="0 0 100 24" style="flex:1;height:22px;min-width:60px" aria-hidden="true"><path d="M2 12h90M82 4l10 8-10 8" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+          <div style="background:var(--fg);color:var(--bg);padding:12.6px 16px;font-family:var(--sans-zh);font-weight:600;font-size:18.4px">每天另存一份</div>
+        </div>
+        <div class="d-sub" style="margin-top:1.8px">多存一份在别处，真出事才找得回来</div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><div>关键数据一定要有备份，不能指望硬件永远不坏</div><div>数据备份</div></div>
+  <template class="notes"></template>
+
+  </div>
+</section>
+
+<section class="slide hero dark">
+  <div class="stage">
+  <div class="chrome">
+    <div>内训分享 · 谢谢</div>
+    <div>26 / 26</div>
+  </div>
+  <div class="d-hero-art" aria-hidden="true">
+    <svg viewBox="0 0 420 420" fill="none" stroke="currentColor">
+      <g opacity=".12" stroke-width="1"><line x1="40" y1="210" x2="380" y2="210"/></g>
+      <circle cx="158" cy="210" r="108" stroke-width="1.6" opacity=".34"/>
+      <circle cx="262" cy="210" r="108" stroke-width="1.6" opacity=".34"/>
+      <path d="M50 210a108 108 0 0 1 108-108" stroke-width="3" opacity=".6"/>
+      <circle cx="196" cy="202" r="5" fill="currentColor"/>
+      <circle cx="210" cy="202" r="5" fill="currentColor"/>
+      <circle cx="224" cy="202" r="5" fill="currentColor"/>
+    </svg>
+  </div>
+  <div class="frame" style="display:grid;gap:36px;align-content:center;min-height:0">
+    <div class="kicker" data-anim>交流时间 · 欢迎提问</div>
+    <h1 class="h-hero" style="font-size:140.4px;white-space:nowrap" data-anim>线下接着聊</h1>
+    <p class="lead" style="font-size:29.6px;max-width:1120px;line-height:1.5" data-anim>今天没来得及细讲的做法，或者你自己公司遇到的情况——<br>都欢迎线下找我，咱们一起想想怎么帮上忙。</p>
+    <div class="meta-row" style="margin-top:18px" data-anim>
+      <span>潇文</span><span>·</span><span>小企业信息化内训</span><span>·</span><span>2026.12</span>
+    </div>
+  </div>
+  <div class="foot">
+    <div>今天先聊到这儿，交流继续</div>
+    <div>谢谢聆听</div>
+  </div>
+  <template class="notes"></template>
+
+  </div>
+</section>
+</div>
+
+<div id="nav"></div>
+<div id="notes-panel" aria-live="polite"></div>
+
+<script>
+/* =============== WebGL 双背景 ===============
+   深色页：Holographic Dispersion（全息色散 · 钛金暗流）—— 彩虹微扰、鼠标径向涟漪
+   浅色页：Spiral Vortex（旋转涡流 · 银色珍珠）—— domain-warp 流动、无中心
+   修改风格请参考 references/webgl-backgrounds.md
+*/
+const VS = `attribute vec2 position;void main(){gl_Position=vec4(position,0.0,1.0);}`;
+
+const FS_DARK = `precision highp float;
+uniform vec2 u_resolution;uniform float u_time;uniform vec2 u_mouse;
+vec3 palette(float t,vec3 a,vec3 b,vec3 c,vec3 d){return a+b*cos(6.28318*(c*t+d));}
+void main(){
+  vec2 uv=gl_FragCoord.xy/u_resolution.xy;
+  vec2 p=uv*2.0-1.0;p.x*=u_resolution.x/u_resolution.y;
+  vec2 m=u_mouse*2.0-1.0;m.x*=u_resolution.x/u_resolution.y;
+  float md=length(p-m);
+  float mr=sin(md*15.0-u_time*4.0)*exp(-md*3.0);p+=mr*0.08;
+  vec2 p0=p;
+  for(float i=1.0;i<4.0;i++){
+    p.x+=0.1/i*sin(i*3.0*p.y+u_time*0.4)+0.05;
+    p.y+=0.1/i*cos(i*2.0*p.x+u_time*0.3)-0.05;
+  }
+  float r=length(p);float ang=atan(p.y,p.x);
+  vec3 a=vec3(0.12,0.12,0.13);
+  vec3 b=vec3(0.03,0.04,0.05);
+  vec3 c=vec3(1.0,1.0,1.0);
+  vec3 d=vec3(0.1,0.2,0.4);
+  vec3 col=palette(r*1.5+p0.x*0.5+u_time*0.1,a,b,c,d);
+  float disp=sin(r*25.0-u_time*1.5+ang*2.0)*0.5+0.5;
+  col+=vec3(disp*0.015,disp*0.01,disp*0.02);
+  float hi=pow(sin(p.x*4.0+p.y*3.0+u_time)*0.5+0.5,8.0);
+  col+=hi*0.08;
+  vec3 base=vec3(0.05,0.05,0.06);
+  col=mix(base,col,0.85);
+  gl_FragColor=vec4(col,1.0);
+}`;
+
+const FS_LIGHT = `precision highp float;
+uniform vec2 u_resolution;uniform float u_time;uniform vec2 u_mouse;
+float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float noise(vec2 p){
+  vec2 i=floor(p),f=fract(p);
+  float a=hash(i),b=hash(i+vec2(1,0));
+  float c=hash(i+vec2(0,1)),d=hash(i+vec2(1,1));
+  vec2 u=f*f*(3.0-2.0*f);
+  return mix(a,b,u.x)+(c-a)*u.y*(1.0-u.x)+(d-b)*u.x*u.y;
+}
+float fbm(vec2 p){
+  float v=0.0,a=0.5;
+  mat2 m=mat2(0.80,0.60,-0.60,0.80);
+  for(int i=0;i<5;i++){v+=a*noise(p);p=m*p*2.02;a*=0.5;}
+  return v;
+}
+void main(){
+  vec2 uv=gl_FragCoord.xy/u_resolution.xy;
+  vec2 p=uv;p.x*=u_resolution.x/u_resolution.y;
+  vec2 m=u_mouse;m.x*=u_resolution.x/u_resolution.y;
+  vec2 md=p-m;float dl=length(md);
+  p+=normalize(md+vec2(0.0001))*exp(-dl*5.0)*0.03;
+  vec2 q=vec2(fbm(p*1.8+u_time*0.07),fbm(p*1.8+vec2(5.2,1.3)+u_time*0.06));
+  vec2 r=vec2(fbm(p*2.0+q*1.3+vec2(1.7,9.2)+u_time*0.05),
+              fbm(p*2.0+q*1.3+vec2(8.3,2.8)+u_time*0.04));
+  float f=fbm(p*2.2+r*1.5);
+  vec3 silverDark=vec3(0.86,0.85,0.84);
+  vec3 paper=vec3(0.955,0.945,0.925);
+  vec3 col=mix(silverDark,paper,f);
+  float ph=r.x*2.2+u_time*0.35;
+  col+=vec3(0.78,0.62,0.92)*sin(ph)*0.055;
+  col+=vec3(0.55,0.72,0.95)*sin(ph*0.8+2.0)*0.05;
+  float hl=smoothstep(0.48,0.92,f);
+  col+=hl*0.06;
+  gl_FragColor=vec4(col,1.0);
+}`;
+
+const mouse={x:0.5,y:0.5};
+addEventListener('mousemove',e=>{mouse.x=e.clientX/innerWidth;mouse.y=e.clientY/innerHeight});
+
+function bootGL(canvasId, fsSrc){
+  const canvas=document.getElementById(canvasId);
+  const gl=canvas.getContext('webgl',{alpha:false,antialias:true});
+  if(!gl) return ()=>false;
+  const mk=(t,s)=>{const sh=gl.createShader(t);gl.shaderSource(sh,s);gl.compileShader(sh);return sh};
+  const prog=gl.createProgram();
+  gl.attachShader(prog,mk(gl.VERTEX_SHADER,VS));
+  gl.attachShader(prog,mk(gl.FRAGMENT_SHADER,fsSrc));
+  gl.linkProgram(prog);gl.useProgram(prog);
+  const buf=gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER,buf);
+  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,-1,1,1,-1,1,1]),gl.STATIC_DRAW);
+  const pos=gl.getAttribLocation(prog,'position');
+  gl.enableVertexAttribArray(pos);gl.vertexAttribPointer(pos,2,gl.FLOAT,false,0,0);
+  const lRes=gl.getUniformLocation(prog,'u_resolution');
+  const lT=gl.getUniformLocation(prog,'u_time');
+  const lM=gl.getUniformLocation(prog,'u_mouse');
+  const resize=()=>{
+    const d=Math.min(window.devicePixelRatio||1,2);
+    canvas.width=innerWidth*d;canvas.height=innerHeight*d;
+    gl.viewport(0,0,canvas.width,canvas.height);
+  };
+  addEventListener('resize',resize);resize();
+  return (tSec)=>{
+    gl.uniform2f(lRes,canvas.width,canvas.height);
+    gl.uniform1f(lT,tSec);
+    gl.uniform2f(lM,mouse.x,1-mouse.y);
+    gl.drawArrays(gl.TRIANGLES,0,6);
+    return true;
+  };
+}
+let drawDark=null, drawLight=null, glRAF=0, glT0=Date.now();
+function startGL(){
+  if(window.__lowPowerMode || glRAF) return;
+  if(!drawDark) drawDark=bootGL('bg-dark',FS_DARK);
+  if(!drawLight) drawLight=bootGL('bg-light',FS_LIGHT);
+  glT0=Date.now();
+  function loop(){
+    if(window.__lowPowerMode){glRAF=0;return;}
+    const t=(Date.now()-glT0)/1000;
+    drawDark(t);drawLight(t);
+    glRAF=requestAnimationFrame(loop);
+  }
+  glRAF=requestAnimationFrame(loop);
+}
+function stopGL(){
+  if(glRAF) cancelAnimationFrame(glRAF);
+  glRAF=0;
+}
+startGL();
+addEventListener('ppt-low-power-change', e=>{e.detail.on ? stopGL() : startGL();});
+
+// =============== 导航（翻页 / 圆点 / 键盘 / 滚轮 / 触屏） ===============
+const deck=document.getElementById('deck');
+const slides=deck.querySelectorAll('.slide');
+const nav=document.getElementById('nav');
+let idx=0,total=slides.length,lock=false;
+
+// 关键：矫正 deck 宽度为 total * 100vw，否则翻页会错位
+deck.style.width=(total*100)+'vw';
+
+slides.forEach((s,i)=>{
+  const b=document.createElement('button');
+  b.className='dot';b.dataset.i=i;b.setAttribute('aria-label','Page '+(i+1));
+  b.onclick=()=>go(i);
+  nav.appendChild(b);
+});
+
+function updateNotes(){
+  const panel=document.getElementById('notes-panel');
+  if(!panel) return;
+  const t=slides[idx].querySelector('template.notes');
+  panel.innerHTML='';
+  const kick=document.createElement('div');
+  kick.className='np-kicker';
+  kick.textContent=`口述提示 · ${String(idx+1).padStart(2,'0')} / ${total}`;
+  panel.appendChild(kick);
+  const titleEl=slides[idx].querySelector('h1,h2,blockquote');
+  const title=document.createElement('div');
+  title.className='np-title';
+  title.textContent=titleEl?titleEl.textContent.trim():'';
+  panel.appendChild(title);
+  if(t) panel.appendChild(t.content.cloneNode(true));
+}
+
+function go(n){
+  if(lock)return;
+  idx=Math.max(0,Math.min(total-1,n));
+  window.__currentSlideIndex = idx;
+  deck.style.transform=`translateX(${-idx*100}vw)`;
+  nav.querySelectorAll('.dot').forEach((d,i)=>d.classList.toggle('active',i===idx));
+  /* 主题切换：优先读 data-theme，其次从 class（light/dark）推断 */
+  const el=slides[idx];
+  const th=el.dataset.theme || (el.classList.contains('light')?'light':(el.classList.contains('dark')?'dark':'dark'));
+  document.body.classList.toggle('light-bg',th==='light');
+  updateNotes();
+  try{ history.replaceState(null,'','#'+(idx+1)); }catch(e){}
+  /* 动效：翻页过渡中段触发当前页的入场动画（由 motion-boot 注册） */
+  if(window.__playSlide) setTimeout(()=>window.__playSlide(idx), 450);
+  lock=true;setTimeout(()=>lock=false,700);
+}
+
+/* =============== ESC 索引视图 =============== */
+let overviewOn=false;
+const ov=document.createElement('div');
+ov.id='overview';
+ov.style.cssText='position:fixed;inset:0;z-index:100;background:rgba(var(--ink-rgb),.92);backdrop-filter:blur(12px);display:none;overflow-y:auto;padding:4vh 4vw';
+document.body.appendChild(ov);
+
+function buildOverview(){
+  ov.innerHTML='';
+  const grid=document.createElement('div');
+  grid.style.cssText='display:grid;grid-template-columns:repeat(4,1fr);gap:2vh 1.6vw;max-width:90vw;margin:0 auto';
+  slides.forEach((s,i)=>{
+    const card=document.createElement('div');
+    card.style.cssText='cursor:pointer;border-radius:6px;overflow:hidden;border:2px solid '+(i===idx?'rgba(var(--paper-rgb),.8)':'rgba(var(--paper-rgb),.15)')+';transition:border-color .2s';
+    card.onmouseenter=()=>card.style.borderColor='rgba(var(--paper-rgb),.6)';
+    card.onmouseleave=()=>card.style.borderColor=i===idx?'rgba(var(--paper-rgb),.8)':'rgba(var(--paper-rgb),.15)';
+    const wrap=document.createElement('div');
+    wrap.style.cssText='width:100%;aspect-ratio:16/9;overflow:hidden;position:relative;pointer-events:none;background:'+(s.classList.contains('light')?'var(--paper)':'var(--ink)');
+    const cardW = (0.213 * innerWidth);
+    const clone=s.cloneNode(true);
+    clone.style.cssText='width:1600px;height:900px;transform:scale('+(cardW/1600)+');transform-origin:top left;position:absolute;top:0;left:0;pointer-events:none;padding:0';
+    const stg=clone.querySelector('.stage');
+    if(stg){ stg.style.transform='none'; stg.style.left='0px'; stg.style.top='0px'; }
+    wrap.appendChild(clone);
+    const label=document.createElement('div');
+    label.style.cssText='padding:6px 10px;font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--paper);opacity:.7';
+    label.textContent=(i+1)+' / '+total;
+    card.appendChild(wrap);
+    card.appendChild(label);
+    card.onclick=()=>{toggleOverview();go(i)};
+    grid.appendChild(card);
+  });
+  ov.appendChild(grid);
+}
+
+function toggleOverview(){
+  overviewOn=!overviewOn;
+  if(overviewOn){ov.style.display='block';buildOverview();}
+  else{ov.style.display='none';}
+}
+
+addEventListener('keydown',e=>{
+  if(e.key==='Escape'){
+    e.preventDefault();
+    if(document.body.classList.contains('notes-open')){document.body.classList.remove('notes-open');return;}
+    toggleOverview();return;
+  }
+  if(overviewOn)return;
+  if(e.key && e.key.toLowerCase()==='b' && !e.metaKey && !e.ctrlKey && !e.altKey){
+    e.preventDefault();
+    window.__setLowPowerMode(!window.__lowPowerMode);
+    return;
+  }
+  if(e.key && e.key.toLowerCase()==='n' && !e.metaKey && !e.ctrlKey && !e.altKey){
+    e.preventDefault();
+    document.body.classList.toggle('notes-open');
+    return;
+  }
+  if(e.key && e.key.toLowerCase()==='f' && !e.metaKey && !e.ctrlKey && !e.altKey){
+    e.preventDefault();
+    if(document.fullscreenElement){document.exitFullscreen().catch(()=>{});}
+    else if(document.documentElement.requestFullscreen){document.documentElement.requestFullscreen().catch(()=>{});}
+    return;
+  }
+  if(e.key==='ArrowRight'||e.key==='PageDown'||e.key===' '||e.key==='ArrowDown'){
+    if(window.__pipeAdvance && window.__pipeAdvance()) return;
+    go(idx+1);
+    return;
+  }
+  if(e.key==='ArrowLeft'||e.key==='PageUp'||e.key==='ArrowUp')go(idx-1);
+  if(e.key==='Home')go(0);
+  if(e.key==='End')go(total-1);
+});
+window.__go=function(n){ lock=false; go(n); };
+
+let wheelTO=null,wheelAcc=0;
+addEventListener('wheel',e=>{
+  wheelAcc+=e.deltaY+e.deltaX;
+  if(Math.abs(wheelAcc)>50){
+    if(wheelAcc>0 && window.__pipeAdvance && window.__pipeAdvance()){
+      wheelAcc=0;
+    }else{
+      go(idx+(wheelAcc>0?1:-1));wheelAcc=0;
+    }
+  }
+  clearTimeout(wheelTO);wheelTO=setTimeout(()=>wheelAcc=0,150);
+},{passive:true});
+
+let tx=0,ty=0;
+addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+addEventListener('touchend',e=>{
+  const dx=(e.changedTouches[0].clientX-tx);
+  const dy=(e.changedTouches[0].clientY-ty);
+  if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)){
+    if(dx<0 && window.__pipeAdvance && window.__pipeAdvance()) return;
+    go(idx+(dx<0?1:-1));
+  }
+},{passive:true});
+
+const startHash=parseInt((location.hash||'').replace('#',''),10);
+go(Number.isFinite(startHash)&&startHash>=1 ? startHash-1 : 0);
+addEventListener('hashchange',()=>{
+  const h=parseInt((location.hash||'').replace('#',''),10);
+  if(Number.isFinite(h)&&h>=1&&h<=total&&h-1!==idx){ lock=false; go(h-1); }
+});
+</script>
+<script src="./assets/lucide.min.js"></script>
+<script>if(window.lucide){lucide.createIcons();}</script>
+
+<!-- ============ Motion One 动效引擎（本地优先,CDN 兜底） ============
+     加载策略:先 ./assets/motion.min.js(本地,离线可用),失败 fallback 到 jsDelivr CDN
+     加载完成后挂 window.__playSlide / window.__pipeAdvance,
+     导航脚本会在翻页中段调用 __playSlide(idx),键盘/滚轮/触屏会在翻页前调用 __pipeAdvance()
+     双双失败时会兜底把所有 [data-anim] 设为可见,不让动效破坏阅读
+-->
+<script type="module">
+let motion;
+try {
+  motion = await import('./assets/motion.min.js');
+} catch(e1) {
+  try {
+    motion = await import('https://cdn.jsdelivr.net/npm/motion@11.11.17/+esm');
+  } catch(e2) {
+    console.warn('[motion] local + CDN both failed, disabling animations', e1, e2);
+    document.querySelectorAll('[data-anim]').forEach(el=>{el.style.opacity='1';el.style.transform='none'});
+    document.querySelectorAll('[data-animate="pipeline"] [data-anim]').forEach(el=>el.style.opacity='1');
+  }
+}
+
+if(motion){
+  const { animate, stagger } = motion;
+  document.body.classList.add('motion-ready');
+  const EASE = [.22, 1, .36, 1];
+  const slides = [...document.querySelectorAll('.slide')];
+  let pipeStep = -1;
+  let lastIdx = -1;
+
+  function resetAnims(slide){
+    slide.querySelectorAll('[data-anim]').forEach(el=>{
+      el.style.opacity='';
+      el.style.transform='';
+    });
+  }
+
+  function revealStatic(slide){
+    resetAnims(slide);
+    document.getAnimations?.().forEach(a=>a.cancel());
+    slide.querySelectorAll('[data-anim]').forEach(el=>{
+      el.style.opacity='1';
+      el.style.transform='none';
+    });
+  }
+
+  function playSlide(i){
+    const slide = slides[i];
+    if(!slide) return;
+    lastIdx = i;
+    const recipe = slide.dataset.animate || (slide.classList.contains('hero') ? 'hero' : 'cascade');
+
+    if(window.__lowPowerMode){
+      revealStatic(slide);
+      return;
+    }
+
+    if(recipe === 'pipeline'){
+      pipeStep = -1;
+      slide.querySelectorAll('[data-anim]').forEach(el=>{
+        el.style.opacity='0.15';
+        el.style.transform='none';
+      });
+      return;
+    }
+
+    resetAnims(slide);
+    const all = [...slide.querySelectorAll('[data-anim]')];
+    if(!all.length) return;
+
+    if(recipe === 'directional'){
+      const lefts  = all.filter(el=>el.dataset.anim==='left');
+      const divs   = all.filter(el=>el.dataset.anim==='divider');
+      const rights = all.filter(el=>el.dataset.anim==='right');
+      const others = all.filter(el=>!['left','right','divider'].includes(el.dataset.anim));
+      if(others.length) animate(others, {opacity:[0,1], y:[12,0]}, {duration:.6, delay:stagger(.1, {start:.15}), easing:EASE});
+      if(lefts.length)  animate(lefts,  {opacity:[0,1], x:[-24,0]}, {duration:.8, delay:.35, easing:EASE});
+      if(divs.length)   animate(divs,   {opacity:[0,.25]},          {duration:.5, delay:.9});
+      if(rights.length) animate(rights, {opacity:[0,1], x:[24,0]},  {duration:.8, delay:1.0, easing:EASE});
+      return;
+    }
+
+    if(recipe === 'quote'){
+      const lines = all.filter(el=>el.dataset.anim==='line');
+      const others = all.filter(el=>el.dataset.anim!=='line');
+      if(others.length) animate(others, {opacity:[0,1], y:[8,0]},    {duration:.6, delay:stagger(.12, {start:.2}), easing:EASE});
+      if(lines.length)  animate(lines,  {opacity:[.35,1], y:[10,0]}, {duration:.8, delay:stagger(.55, {start:.5}), easing:EASE});
+      return;
+    }
+
+    if(recipe === 'hero'){
+      animate(all, {opacity:[0,1], y:[14,0]}, {duration:.9, delay:stagger(.16, {start:.2}), easing:EASE});
+      return;
+    }
+
+    // default: cascade
+    animate(all, {opacity:[0,1], y:[16,0]}, {duration:.75, delay:stagger(.1, {start:.15}), easing:EASE});
+  }
+
+  function pipeAdvance(){
+    if(window.__lowPowerMode) return false;
+    const slide = slides[lastIdx];
+    if(!slide || slide.dataset.animate !== 'pipeline') return false;
+    const steps  = [...slide.querySelectorAll('[data-anim="step"]')];
+    const arrows = [...slide.querySelectorAll('[data-anim="arrow"]')];
+    if(pipeStep >= steps.length - 1) return false;
+    pipeStep++;
+    animate(steps[pipeStep], {opacity:[0.15,1], y:[8,0]}, {duration:.5, easing:EASE});
+    if(pipeStep > 0 && arrows[pipeStep-1]){
+      animate(arrows[pipeStep-1], {opacity:[0.15,.7]}, {duration:.3, delay:.15});
+    }
+    return true;
+  }
+
+  window.__playSlide = playSlide;
+  window.__pipeAdvance = pipeAdvance;
+
+  // 首屏:go(0) 已跑过(同步),没来得及触发动效 → 这里补一下
+  playSlide(0);
+}
+</script>
+</body>
+</html>
